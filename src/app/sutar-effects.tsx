@@ -55,12 +55,6 @@ export function SutarEffects() {
         if (model) model.style.transform = `translateY(${y * -0.06}px) scale(${1 + y * 0.00006})`;
         if (word) word.style.transform = `translateY(${y * 0.14}px)`;
       }
-      const season = $("#seasonImg");
-      if (season?.parentElement) {
-        const r = season.parentElement.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight)
-          season.style.transform = `scale(1.12) translateY(${(r.top / innerHeight) * -26}px)`;
-      }
       for (const el of speeds) {
         const r = el.getBoundingClientRect();
         if (r.bottom < -200 || r.top > innerHeight + 200) continue;

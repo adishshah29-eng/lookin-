@@ -150,7 +150,7 @@ export default async function Home() {
             <a href="#shop" className="btn rv"><span>Explore the collection</span></a>
           </div>
           <div className="shot">
-            <Image id="seasonImg" src="/images/block-print.webp" alt="Woman in an ivory and rust block-printed kurta" width={1024} height={1536} sizes="(max-width: 860px) 100vw, 50vw" />
+            <Image src="/images/block-print-hd.webp" alt="Woman in an ivory and rust block-printed kurta" width={1024} height={1536} sizes="(max-width: 860px) 340px, 440px" quality={90} />
           </div>
         </div>
       </section>
@@ -222,7 +222,7 @@ export default async function Home() {
           </div>
           <div className="lgrid">
             <figure className="lg-a rv" data-scrub="" data-speed="0.06">
-              <div className="ph"><Image src="/images/block-print.webp" alt="Ivory and rust block-printed straight kurta" width={1024} height={1536} sizes="(max-width: 820px) 100vw, 42vw" /></div>
+              <div className="ph"><Image src="/images/block-print-hd.webp" alt="Ivory and rust block-printed straight kurta" width={1024} height={1536} sizes="(max-width: 820px) 100vw, 42vw" /></div>
               <figcaption><span>01</span> Block print, straight cut</figcaption>
             </figure>
             <figure className="lg-b rv" data-scrub="" data-speed="0.13">
