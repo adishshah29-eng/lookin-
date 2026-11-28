@@ -1,0 +1,16 @@
+# Look In — Questions for the client
+
+Answers still needed. **None of these block development**; each has a placeholder until answered.
+Once answered, update the setting or [SPEC.md](SPEC.md) and tick the box.
+
+| # | Question | Why it matters | Placeholder until answered | Needed by | Done |
+|---|---|---|---|---|---|
+| A1 | **Hosting for the live store:** Vercel Pro (~$20/mo), or another host whose free plan allows commercial use? | Vercel's free Hobby plan doesn't allow commercial sites | Vercel Hobby (development only) | Before launch | [ ] |
+| A2 | **Domain name:** which one, and who buys it? | Brand, and Razorpay KYC asks for the website URL | `*.vercel.app` URL | v1 launch or v2 | [ ] |
+| A3 | **Shipping fee** per order, and a **free-shipping threshold** if any? | Checkout totals | ₹0, threshold off | Before launch | [ ] |
+| A4 | **Exchange / return policy:** exchange only or returns too? How many days? Who pays return shipping? Is COD refundable? | Product page, policy page, and Razorpay requires a refund policy | Generic 7-day size-exchange text marked as placeholder | Before Razorpay KYC | [ ] |
+| A5 | **GST:** are they GST registered? Will any customer need a GST invoice? | Invoices aren't built in v1; this decides whether v2 needs them. "Prices include GST" wording depends on it | No invoices; no GST wording | Before launch | [ ] |
+| A6 | **About / brand story:** anything real to tell (the shop, where fabrics come from, the people)? | About page and the optional craft sections on the home page; avoids made-up claims | Short placeholder About page; craft sections hidden | Before launch | [ ] |
+| A7 | **Razorpay KYC:** is the business ready (PAN, bank account, business proof, GSTIN if any)? Whose name is the account in? | KYC takes days and can block taking real payments | Razorpay test keys | Start soon after policy pages exist | [ ] |
+| A8 | **Shop details:** WhatsApp number, contact phone, email, shop address, Instagram link | Footer, contact page, WhatsApp buttons | Dummy values in settings | Before launch | [ ] |
+| A9 | **Product and model photos:** when can they provide them? The home page needs about 15 (each placeholder says which) | Product listings need real photos of the real kurtis | Labelled placeholder tiles | Before launch | [ ] |

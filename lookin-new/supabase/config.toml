@@ -1,0 +1,6 @@
+# Only what this project sets on purpose. `supabase config push` leaves undeclared settings unchanged.
+project_id = "look-in"
+
+[auth]
+# no public sign-up: admin accounts are created by hand (SPEC.md §8)
+enable_signup = false

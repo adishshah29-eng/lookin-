@@ -1,0 +1,11 @@
+# Look In — online store
+
+Next.js + Supabase + Razorpay. See [SPEC.md](SPEC.md), [PROGRESS.md](PROGRESS.md) and [ASK.md](ASK.md).
+
+```bash
+npm install
+cp .env.example .env.local   # then fill it in
+npm run dev                  # http://localhost:3000
+npm run db:check             # checks the database schema and access rules locally
+npm run db:verify            # checks the real Supabase project
+```
