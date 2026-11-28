@@ -19,6 +19,9 @@ const FABRICS = [
   ["Georgette", "Light and flowing"],
 ];
 
+// hidden for now: set to true to bring the lookbook and its links back
+const SHOW_LOOKBOOK = false;
+
 const STEPS = [
   ["1", "Pick your size"],
   ["2", "Pay online or on delivery*"],
@@ -73,7 +76,7 @@ export default async function Home() {
             {featured.map((c) => (
               <li key={c.id}><a href="#cats">{c.name}</a></li>
             ))}
-            <li><a href="#look">Lookbook</a></li>
+            {SHOW_LOOKBOOK && <li><a href="#look">Lookbook</a></li>}
             <li className="phone"><a href="#shop">Shop</a></li>
           </ul>
           <div className="mk">{name.toUpperCase()}</div>
@@ -207,6 +210,7 @@ export default async function Home() {
       </section>
 
       {/* 6 · lookbook */}
+      {SHOW_LOOKBOOK && (
       <section id="look">
         <div className="wrap">
           <div className="lhd">
@@ -232,6 +236,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 7 · fabrics */}
       <section id="cloth">
@@ -305,7 +310,7 @@ export default async function Home() {
             <div>
               <h4>Explore</h4>
               <a href="#season">New season</a>
-              <a href="#look">Lookbook</a>
+              {SHOW_LOOKBOOK && <a href="#look">Lookbook</a>}
               <a href="#cloth">Fabric guide</a>
               <a href="#atelier">Ordering</a>
             </div>

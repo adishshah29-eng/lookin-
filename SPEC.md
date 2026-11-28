@@ -103,7 +103,7 @@ Keeps all of Sutar's sections, rewritten for Look In:
 4. New season split
 5. Service strip (titles from settings)
 6. "New in": the 8 newest active products
-7. Lookbook
+7. Lookbook (hidden for now)
 8. Fabric guide (general facts about fabrics, no sourcing claims)
 9. Ordering ("Packed by our own hands" and three steps)
 10. "See it first": WhatsApp and Instagram buttons once filled in

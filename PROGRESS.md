@@ -26,6 +26,7 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 - [x] Product photos in full colour; phone header centred with 44px tap targets
 - [x] Announcement bar, service strip, categories, new-in and footer read from the database
 - [x] Home page checked at 1440px and phone width; lint and build pass
+- [ ] Lookbook: hidden for now (`SHOW_LOOKBOOK` in `src/app/page.tsx`)
 - [ ] Your approval of the home page
 - [ ] Real Look In photos replace the AI stand-ins, or the client approves them *(before launch)*
 - [ ] WhatsApp / Instagram buttons appear *(need the real number and link, ASK.md A8)*
