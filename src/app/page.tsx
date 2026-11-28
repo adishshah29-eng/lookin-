@@ -1,14 +1,28 @@
 import Image from "next/image";
 import { SAMPLE_PRODUCTS } from "@/lib/samples";
 import { getShop, imageUrl } from "@/lib/shop";
-import "./sutar.css";
-import { SutarEffects } from "./sutar-effects";
+import "./home.css";
 
-// AI-generated stand-ins in public/images: replace with Look In's own photos before launch.
-const CATEGORY_ART: Record<string, string> = {
-  anarkali: "/images/studio-maroon.webp",
-  straight: "/images/studio-mustard.webp",
-  "a-line": "/images/studio-indigo.webp",
+// hero collage, left to right; each label is the photo that belongs in that tile
+const HERO_COLUMNS = [
+  ["Kurta, waist up", "Fabric close-up"],
+  ["Festive kurta, full length"],
+  ["Everyday kurta, full length"],
+  ["Kurta set, full length"],
+  ["Kurta, side view", "Neckline close-up"],
+];
+
+// shortcut: reference photos with no confirmed permission, so development only; swap for Look In's own.
+const ref = (file: string) => (process.env.NODE_ENV === "development" ? `/images/ref/${file}.webp` : undefined);
+const REF_ART: Record<string, string | undefined> = {
+  "Kurta, waist up": ref("red"),
+  "Festive kurta, full length": ref("festive-navy"),
+  "Everyday kurta, full length": ref("indigo"),
+  "Kurta set, full length": ref("mustard"),
+  "Kurta, side view": ref("maroon"),
+  anarkali: ref("maroon"),
+  straight: ref("mustard"),
+  "a-line": ref("indigo"),
 };
 
 // General facts about common kurti fabrics, not a statement of what the shop stocks.
@@ -19,22 +33,19 @@ const FABRICS = [
   ["Georgette", "Light and flowing"],
 ];
 
-// hidden for now: set to true to bring the lookbook and its links back
-const SHOW_LOOKBOOK = false;
-
-const STEPS = [
-  ["1", "Pick your size"],
-  ["2", "Pay online or on delivery*"],
-  ["3", "Track your order"],
-];
-
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
 
-function Photo({ path, alt, sizes }: { path?: string; alt: string; sizes: string }) {
-  if (!path) return <span className="noimg">{alt}</span>;
-  // bundled artwork starts with "/"; product photos live in Supabase Storage
-  const src = path.startsWith("/") ? path : imageUrl(path);
-  return <Image src={src} alt={alt} width={900} height={1200} sizes={sizes} />;
+/** A bundled or Supabase Storage photo, or a labelled placeholder until there is one. */
+function Photo({ path, label, sizes = "100vw" }: { path?: string; label: string; sizes?: string }) {
+  return (
+    <span className="tile">
+      {path ? (
+        <Image src={path.startsWith("/") ? path : imageUrl(path)} alt={label} fill sizes={sizes} />
+      ) : (
+        <span className="blank" role="img" aria-label={`Photo to come: ${label}`}>{label}</span>
+      )}
+    </span>
+  );
 }
 
 export default async function Home() {
@@ -43,260 +54,239 @@ export default async function Home() {
   const samples = process.env.NODE_ENV === "development" && products.length === 0;
   const newIn = samples ? SAMPLE_PRODUCTS : products;
   const featured = categories.filter((c) => c.show_on_home).slice(0, 3);
+  const newest = newIn[0];
 
   const name: string = settings.shop_name;
-  const ticker = String(settings.announcement_text).split("·").map((t) => t.trim()).filter(Boolean);
-  // repeat short lists so the scrolling bar has no gap
-  const track = ticker.length ? Array.from({ length: Math.max(ticker.length, 6) }, (_, i) => ticker[i % ticker.length]) : [];
   const services = (settings.service_strip as string[]).filter(Boolean);
 
   const digits = String(settings.whatsapp_number).replace(/\D/g, "");
   const whatsapp = digits ? `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}` : null;
   const instagram = String(settings.instagram_url).startsWith("https://") ? settings.instagram_url : null;
 
+  const cod: boolean = settings.cod_enabled;
+  const questions = [
+    ["How can I pay?", `Online by UPI, card or netbanking${cod ? ", or cash on delivery on selected styles" : ""}.`],
+    ...(cod ? [["Is cash on delivery available?", "On selected styles. Each kurti says whether you can pay on delivery."]] : []),
+    ...(settings.exchange_policy ? [["Can I exchange the size?", settings.exchange_policy]] : []),
+    ["Do I need an account to order?", "No. You can order as a guest."],
+  ];
+
   // links point at sections of this page until the shop, product and policy pages exist
+  const links = [
+    ["#new", "New arrivals"],
+    ...(featured.length ? [["#categories", "Categories"]] : []),
+    ["#fabric", "Fabric guide"],
+    ["#questions", "Questions"],
+  ];
+
+  // repeat short lists whole, so the scrolling strip has no gap
+  const strip = categories.length
+    ? Array.from({ length: Math.ceil(10 / categories.length) }, () => categories.map((c) => c.name)).flat()
+    : [];
+
   return (
     <>
-      {track.length > 0 && (
-        <div className="ann">
-          <p className="sr-only">{ticker.join(". ")}</p>
-          <div className="row" aria-hidden="true">
-            {[0, 1].map((copy) => (
-              <div className="tk" key={copy}>
-                {track.map((t, i) => [<span key={`t${i}`}>{t}</span>, <i key={`s${i}`}>/</i>])}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {settings.announcement_text && <p className="ann">{settings.announcement_text}</p>}
 
-      <nav>
+      <nav aria-label="Main">
         <div className="wrap bar">
+          <a href="#top" className="mark">{name.toUpperCase()}</a>
           <ul>
-            {featured.map((c) => (
-              <li key={c.id}><a href="#cats">{c.name}</a></li>
-            ))}
-            {SHOW_LOOKBOOK && <li><a href="#look">Lookbook</a></li>}
-            <li className="phone"><a href="#shop">Shop</a></li>
+            {links.map(([href, text]) => <li key={href}><a href={href}>{text}</a></li>)}
           </ul>
-          <div className="mk">{name.toUpperCase()}</div>
-          <div className="util">
-            <p>Bag (0)</p>
-          </div>
+          <p className="bag">Bag (0)</p>
         </div>
       </nav>
 
-      {/* 1 · hero: the model stands in front of the wordmark */}
-      <header id="hero">
-        <div className="wrap" style={{ width: "100%" }}>
-          <div className="tl hv" id="h1">
-            <p>Colour<br />that moves<br />with you.</p>
-            <div className="rule"></div>
+      <main id="top">
+        <header className="hero">
+          <div className="wrap">
+            <h1 className="rise">Kurtis for every day and every celebration</h1>
+            <p className="rise">Easy cottons for work days, richer pieces for festive ones.</p>
+            <a href="#new" className="btn rise">Shop new arrivals <i aria-hidden="true">→</i></a>
+            <div className="collage">
+              {HERO_COLUMNS.map((column) => (
+                <div className="col rise" key={column[0]}>
+                  {column.map((label) => (
+                    <Photo key={label} path={REF_ART[label]} label={label} sizes="(max-width: 700px) 33vw, 20vw" />
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
+        </header>
 
-          <div className="stage">
-            <h1 className="word back"><b>{name.toUpperCase()}</b></h1>
-            <Image
-              className="model hv"
-              id="hm"
-              src="/images/hero-model.webp"
-              alt="Woman walking in a rani pink straight kurta with cream trousers"
-              width={576}
-              height={1505}
-              sizes="260px"
-              preload
-            />
+        {strip.length > 0 && (
+          <div className="strip">
+            <p className="sr-only">Categories: {categories.map((c) => c.name).join(", ")}</p>
+            <div className="run" aria-hidden="true">
+              {[0, 1].map((copy) => (
+                <div className="tk" key={copy}>
+                  {strip.map((t, i) => <span key={i}>{t}<i>✳</i></span>)}
+                </div>
+              ))}
+            </div>
+            <label className="pause"><input type="checkbox" />Pause</label>
           </div>
+        )}
 
-          <div className="br hv" id="h2">
-            <p>Kurtis &amp;<br />kurta sets<br />New in</p>
-          </div>
-
-          <div className="acts hv" id="h3">
-            <a href="#shop" className="btn"><span>Shop the collection</span></a>
-            <a href="#season" className="btn-line">Explore the looks</a>
-          </div>
-        </div>
-      </header>
-
-      {/* 2 · categories */}
-      {featured.length > 0 && (
-        <section id="cats">
-          <div className="wrap row">
-            {featured.map((c) => {
-              const photo = products.find((p) => p.category_id === c.id)?.product_images[0]?.storage_path
-                ?? CATEGORY_ART[c.slug];
-              return (
-                <a href="#shop" className="rv" key={c.id}>
-                  {photo && <div className="ph"><Photo path={photo} alt="" sizes="104px" /></div>}
-                  <div>
-                    <h3>{c.name}</h3>
-                    <span className="go">Shop {c.name} <i>→</i></span>
-                  </div>
+        {featured.length > 0 && (
+          <section id="categories">
+            <div className="wrap bento">
+              {featured.map((c) => (
+                <a href="#new" className="cat" key={c.id}>
+                  <Photo
+                    path={products.find((p) => p.category_id === c.id)?.product_images[0]?.storage_path ?? REF_ART[c.slug]}
+                    label={`${c.name} kurtis`}
+                    sizes="(max-width: 820px) 100vw, 50vw"
+                  />
+                  <span className="name"><b>{c.name}</b><span>Shop now <i aria-hidden="true">→</i></span></span>
                 </a>
-              );
-            })}
-          </div>
-        </section>
-      )}
+              ))}
+            </div>
+          </section>
+        )}
 
-      {/* 3 · season split */}
-      <section id="season">
-        <div className="grid">
-          <div className="copy">
-            <div className="kick lbl rv">New season</div>
-            <h2 className="rv">Rooted<br />in colour</h2>
-            <p className="rv">Prints, solids and festive shades. Find the kurti that feels like you, for work days and celebrations.</p>
-            <a href="#shop" className="btn rv"><span>Explore the collection</span></a>
-          </div>
-          <div className="shot">
-            <Image src="/images/block-print-hd.webp" alt="Woman in an ivory and rust block-printed kurta" width={1024} height={1536} sizes="(max-width: 860px) 340px, 440px" quality={90} />
-          </div>
-        </div>
-      </section>
-
-      {/* 4 · service row */}
-      {services.length > 0 && (
-        <section id="svc">
-          <div className="wrap row">
-            {services.map((s) => (
-              <div className="rv" key={s}><h4>{s}</h4></div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 5 · new in */}
-      <section id="shop">
-        <div className="wrap">
-          <div className="hd">
-            <h2 className="rv">New in</h2>
-            {samples && <p>Sample items, visible only on your computer. Add products to replace them.</p>}
-          </div>
-          {newIn.length === 0 ? (
-            <p className="empty">New styles are coming soon.</p>
-          ) : (
-            <div className="grid">
+        <section id="new">
+          <div className="wrap">
+            <div className="head">
+              <span className="pill">New arrivals</span>
+              <h2>The latest kurtis</h2>
+              {samples && <p>Sample items, visible only on your computer. Add products to replace them.</p>}
+              {newIn.length === 0 && <p>New styles are coming soon.</p>}
+            </div>
+            <div className="cards">
               {newIn.map((p) => (
-                <article className="card rv" key={p.id}>
-                  <div className="ph">
-                    <Photo
-                      path={p.product_images[0]?.storage_path}
-                      alt={p.product_images[0]?.alt || [p.name, p.colour_name].filter(Boolean).join(", ")}
-                      sizes="(max-width: 1000px) 50vw, 25vw"
-                    />
-                    {p.product_variants.every((v) => v.stock === 0) && <span className="off">Sold out</span>}
-                  </div>
+                <article className="card" key={p.id}>
+                  <Photo
+                    path={p.product_images[0]?.storage_path}
+                    label={p.product_images[0]?.alt || [p.name, p.colour_name].filter(Boolean).join(", ")}
+                    sizes="(max-width: 1000px) 50vw, 25vw"
+                  />
+                  {p.product_variants.every((v) => v.stock === 0) && <span className="off">Sold out</span>}
                   <div className="meta">
-                    <div>
-                      <div className="nm">{p.name}</div>
-                      {p.colour_name && (
-                        <div className="ct">
-                          {p.colour_hex && <i style={{ background: p.colour_hex }} />}
-                          {p.colour_name}
-                        </div>
-                      )}
-                    </div>
-                    <div className="pr">
-                      {p.compare_at_price && <s>{rupees(p.compare_at_price)}</s>}
+                    <h3>{p.name}</h3>
+                    <p className="price">
                       {rupees(p.price)}
-                    </div>
+                      {p.compare_at_price && <s>{rupees(p.compare_at_price)}</s>}
+                    </p>
+                    {p.colour_name && (
+                      <p className="colour">
+                        {p.colour_hex && <i style={{ background: p.colour_hex }} />}
+                        {p.colour_name}
+                      </p>
+                    )}
                   </div>
                 </article>
               ))}
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* 6 · lookbook */}
-      {SHOW_LOOKBOOK && (
-      <section id="look">
-        <div className="wrap">
-          <div className="lhd">
+        <section id="ordering">
+          <div className="wrap stories">
+            <div className="wide"><Photo label="Packing an order" sizes="(max-width: 820px) 100vw, 66vw" /></div>
+            <div className="panel dark">
+              <h2>Packed by our own hands</h2>
+              <p>Every order is packed at {name}.</p>
+              <ol>
+                <li>Pick your size</li>
+                <li>{cod ? "Pay online or on delivery*" : "Pay online"}</li>
+                <li>Track your order</li>
+              </ol>
+              {cod && <p className="note">*Cash on delivery on selected styles.</p>}
+            </div>
+          </div>
+        </section>
+
+        <section id="fabric">
+          <div className="wrap stories">
+            <Photo label="Folded fabrics" sizes="(max-width: 820px) 100vw, 33vw" />
+            <div className="panel mint">
+              <h2>Know your fabric</h2>
+              <p>The fabric decides how a kurti feels by evening.</p>
+              <dl>
+                {FABRICS.map(([fabric, feel]) => (
+                  <div key={fabric}><dt>{fabric}</dt><dd>{feel}</dd></div>
+                ))}
+              </dl>
+            </div>
+            <Photo label="Print close-up" sizes="(max-width: 820px) 100vw, 33vw" />
+          </div>
+        </section>
+
+        {newest && (
+          <section className="feature">
+            <div className="wrap">
+              <div className="head">
+                <span className="pill">Featured piece</span>
+                <h2>Newest in the shop</h2>
+              </div>
+              <div className="pair">
+                <div className="info">
+                  <h3>{newest.name}</h3>
+                  {newest.colour_name && <p>{newest.colour_name}</p>}
+                  <p className="price">{rupees(newest.price)}</p>
+                  <a href={whatsapp ?? "#new"} className="btn light">
+                    {whatsapp ? "Ask on WhatsApp" : "See new arrivals"} <i aria-hidden="true">→</i>
+                  </a>
+                </div>
+                <Photo
+                  path={newest.product_images[0]?.storage_path}
+                  label={newest.name}
+                  sizes="(max-width: 820px) 100vw, 50vw"
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {services.length > 0 && (
+          <section className="services">
+            <ul className="wrap">
+              {services.map((s) => <li key={s}><i aria-hidden="true">✳</i>{s}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <section id="questions">
+          <div className="wrap faq">
             <div>
-              <div className="lbl rv" style={{ marginBottom: "14px", color: "var(--mid)" }}>Lookbook</div>
-              <h2 className="rv">Everyday<br />colour</h2>
+              <span className="pill">Need help?</span>
+              <h2>Questions, answered</h2>
+              {whatsapp && <a href={whatsapp} className="btn">Message us <i aria-hidden="true">→</i></a>}
             </div>
-            <p className="rv">Three ways to wear it: an easy printed kurta, bright shades side by side, a deep maroon flare for the evening.</p>
-          </div>
-          <div className="lgrid">
-            <figure className="lg-a rv" data-scrub="" data-speed="0.06">
-              <div className="ph"><Image src="/images/block-print-hd.webp" alt="Ivory and rust block-printed straight kurta" width={1024} height={1536} sizes="(max-width: 820px) 100vw, 42vw" /></div>
-              <figcaption><span>01</span> Block print, straight cut</figcaption>
-            </figure>
-            <figure className="lg-b rv" data-scrub="" data-speed="0.13">
-              <div className="ph"><Image src="/images/two-women.webp" alt="Two women talking, in a teal kurta and a coral kurta set" width={1536} height={1024} sizes="(max-width: 820px) 100vw, 58vw" /></div>
-              <figcaption><span>02</span> Teal kurta, coral set</figcaption>
-            </figure>
-            <figure className="lg-c rv" data-scrub="" data-speed="0.03">
-              <div className="ph"><Image src="/images/studio-maroon.webp" alt="Maroon anarkali kurta with a printed border" width={572} height={762} sizes="(max-width: 820px) 100vw, 42vw" /></div>
-              <figcaption><span>03</span> Maroon anarkali</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* 7 · fabrics */}
-      <section id="cloth">
-        <div className="cgrid">
-          <div className="ccopy">
-            <div className="lbl rv" style={{ marginBottom: "16px", color: "var(--mid)" }}>Fabric guide</div>
-            <h2 className="rv">Know your<br />fabric.</h2>
-            <p className="rv">The fabric decides how a kurti feels by evening. A quick guide to help you choose.</p>
-            <dl className="rv">
-              {FABRICS.map(([fabric, feel]) => (
-                <div key={fabric}><dt>{fabric}</dt><dd>{feel}</dd></div>
-              ))}
-            </dl>
-          </div>
-          <figure className="cshot rv">
-            <Image src="/images/fabric-stack.webp" alt="Stack of folded block-printed fabrics in mustard, maroon, indigo and emerald" fill sizes="(max-width: 820px) 100vw, 50vw" />
-          </figure>
-        </div>
-      </section>
-
-      {/* 8 · ordering */}
-      <section id="atelier">
-        <div className="agrid">
-          <figure className="ashot rv" data-speed="0.05">
-            <Image src="/images/order-packing.webp" alt="Hands wrapping a folded kurti in paper for delivery" width={1536} height={1024} sizes="(max-width: 820px) 100vw, 52vw" />
-          </figure>
-          <div className="acopy">
-            <div className="lbl rv" style={{ marginBottom: "16px", color: "rgba(239,237,232,.6)" }}>Ordering</div>
-            <h2 className="rv">Packed by<br />our own hands.</h2>
-            <p className="rv">Every order is packed at Look In. Questions about size or delivery? Message us.</p>
-            <div className="acount rv">
-              {STEPS.map(([number, step]) => (
-                <div key={number}><b>{number}</b><span>{step}</span></div>
+            <div>
+              {questions.map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
               ))}
             </div>
-            {settings.cod_enabled && <p className="rv" style={{ marginTop: "18px", fontSize: "12px" }}>*Cash on delivery on selected styles.</p>}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 9 · stay in touch (the original's email signup; there is no mailing list in v1) */}
-      <section id="signup">
-        <div className="wrap">
-          <h2 className="rv">See it first.</h2>
-          <p className="rv">
-            {whatsapp || instagram ? "Follow Look In for new styles, or ask us anything." : "New styles appear here first."}
-          </p>
-          <div className="row rv">
-            {whatsapp && <a className="btn" href={whatsapp}><span>WhatsApp</span></a>}
-            {instagram && <a className="btn" href={instagram}><span>Instagram</span></a>}
-            {!whatsapp && !instagram && <a className="btn" href="#shop"><span>See what&rsquo;s new</span></a>}
+        <section className="follow">
+          <div className="wrap">
+            <div className="panel">
+              <h2>See it first</h2>
+              <p>{whatsapp || instagram ? `Follow ${name} for new styles, or ask us anything.` : "New styles appear here first."}</p>
+              <div className="buttons">
+                {whatsapp && <a className="btn" href={whatsapp}>WhatsApp <i aria-hidden="true">→</i></a>}
+                {instagram && <a className="btn" href={instagram}>Instagram <i aria-hidden="true">→</i></a>}
+                {!whatsapp && !instagram && <a className="btn" href="#new">See what&rsquo;s new <i aria-hidden="true">→</i></a>}
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
       <footer>
         <div className="wrap">
           <div className="cols">
             <div>
-              <div className="mk">{name.toUpperCase()}</div>
+              <p className="mark">{name.toUpperCase()}</p>
               <address>
                 {[settings.shop_address, settings.contact_phone, settings.contact_email]
                   .filter(Boolean)
@@ -304,23 +294,18 @@ export default async function Home() {
               </address>
             </div>
             <div>
-              <h4>Shop</h4>
-              {categories.map((c) => <a href="#shop" key={c.id}>{c.name}</a>)}
+              <h2>Categories</h2>
+              {categories.map((c) => <a href="#new" key={c.id}>{c.name}</a>)}
             </div>
             <div>
-              <h4>Explore</h4>
-              <a href="#season">New season</a>
-              {SHOW_LOOKBOOK && <a href="#look">Lookbook</a>}
-              <a href="#cloth">Fabric guide</a>
-              <a href="#atelier">Ordering</a>
+              <h2>Explore</h2>
+              {links.map(([href, text]) => <a href={href} key={href}>{text}</a>)}
+              <a href="#ordering">Ordering</a>
             </div>
           </div>
-          <div className="legal">
-            <span>© 2026 {name}</span>
-          </div>
+          <p className="legal">© 2026 {name}</p>
         </div>
       </footer>
-      <SutarEffects />
     </>
   );
 }

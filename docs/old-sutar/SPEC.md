@@ -27,7 +27,7 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 | When | Rule |
 |---|---|
 | Before writing **any** code | Use the **`ponytail`** skill and follow it: the smallest change that fully solves the task, no speculative abstractions, no extra dependencies. |
-| Design and colour work | Use **`impeccable`** and **taste-skill** (`Leonxlnx/taste-skill`). The design direction is in §4. |
+| Design and colour work | Use **`impeccable`** and **taste-skill** (`Leonxlnx/taste-skill`). The main open design question is how colourful kurti photos sit inside the monochrome Sutar design (§4). |
 | After version 1 is complete | Run **`tdd-build-break-fix`** to find gaps: unit and integration tests, then adversarial QA and a security review. Not during version 1. |
 
 ---
@@ -37,7 +37,7 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 | Layer | Choice | Notes |
 |---|---|---|
 | Framework | **Next.js** (App Router, TypeScript) | Server Components for the storefront; Route Handlers and Server Actions for checkout and admin |
-| Styling | Tailwind CSS (installed properly, not the CDN) | Home page styles and tokens in `src/app/home.css` |
+| Styling | Tailwind CSS (installed properly, not the CDN) | Sutar's design tokens converted into a Tailwind theme |
 | Database, auth, files | **Supabase** | Postgres with Row Level Security, Supabase Auth (admin only), Storage (product photos) |
 | Payments | **Razorpay** (Standard Checkout) | UPI, cards, netbanking, wallets. COD handled by our own code |
 | Hosting | Vercel (see Q1: the free plan doesn't allow commercial use) | |
@@ -50,18 +50,17 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 
 ## 4. Design direction
 
-**Base** (chosen 2026-11-28, replaces the earlier Sutar design; the client has not seen it yet): the style of the [Astral Threads](https://astral-threads.webflow.io/) Webflow template by Nova. Light grey background, near-navy ink, rounded cards and buttons, pale mint photo tiles, Plus Jakarta Sans headings with Inter text. Tokens are at the top of `src/app/home.css`.
+**Base:** the Sutar template the client approved. It's an off-white background with near-black text and the Archivo font: uppercase labels with wide letter spacing, square-cornered black buttons with a slide-up hover effect, an underline-on-hover nav, a scrolling announcement bar, gentle fade-up as sections scroll in, and 3:4 product cards.
 
-That template is a paid product. We use only its general style: our own code, text and photos, none of its files. For an exact copy, buy it and check that its licence allows use outside Webflow.
+**Changes from Sutar (must have):**
+1. **Product photos stay in full colour.** Remove `grayscale()` from all product, category and lookbook images. The site around the photos stays monochrome so the kurti colours stand out. How exactly colour is handled (swatches, accents, image treatment) gets decided with impeccable and taste-skill before the storefront UI is built.
+2. **Replace all of Sutar's images and text.** The template is our own work, so reusing the layout is fine. But its images are menswear and its text describes Sutar, so all of it gets swapped for Look In content. Remove the "Templates Hub" link.
+3. **Hero section:** keep the "model standing in front of a giant wordmark" idea using LOOK IN. This **needs a transparent cut-out PNG of a model** in a Look In kurti. If the client can't provide one, we generate it with an AI image tool (e.g. GPT image) from their product photos.
+4. Remove the wishlist heart, the "Account" and "Search" nav items, and the newsletter form. Replace the newsletter section with Instagram and WhatsApp call-to-actions.
+5. Replace or remove the "The weaves" and "The atelier" sections. Keep them only if Look In has a real story to tell (fabric sources, the shop). Never fill them with made-up claims.
+6. Build for phones first. Most traffic will come from Instagram on mobile.
 
-**Must have:**
-1. **Product photos stay in full colour.** The page around them stays quiet so the kurti colours stand out.
-2. **No stand-in or AI photos.** Until real photos arrive, show labelled placeholder tiles. Each label says which photo belongs there.
-3. No invented reviews, discounts, journal posts or community claims.
-4. No wishlist, account, search or newsletter form. Instagram and WhatsApp buttons instead.
-5. Build for phones first. Most traffic will come from Instagram on mobile.
-
-**Accessibility minimum:** text contrast at WCAG AA, visible keyboard focus, alt text on every product image (filled in from product name + colour if the owner leaves it blank), touch targets at least 44px, and support for reduced motion.
+**Accessibility minimum:** text contrast at WCAG AA, visible keyboard focus, alt text on every product image (filled in from product name + colour if the owner leaves it blank), touch targets at least 44px, and support for reduced motion (Sutar already handles this).
 
 ---
 
@@ -96,21 +95,23 @@ That template is a paid product. We use only its general style: our own code, te
 
 ## 6. Storefront features
 
-### 6.1 Home
-1. Announcement bar (text from settings) and menu
-2. Hero: headline, "Shop new arrivals", collage of 7 photo tiles
-3. Scrolling strip of category names, with a pause control
-4. Categories (up to 3 chosen in settings)
-5. New arrivals: the 8 newest active products
-6. Ordering ("Packed by our own hands" and three steps)
-7. Fabric guide (general facts about fabrics, no sourcing claims)
-8. Featured piece: the newest product
-9. Services (titles from settings)
-10. Questions (the exchange answer comes from settings)
-11. "See it first": WhatsApp and Instagram buttons once filled in
-12. Footer
+**Colours (2026-11-28, from the Mohar banner):** page `#FBF3E8`, panels `#F3E0CB` and `#F7D6CB`, crimson `#C32536`, gold `#855A1B`, sage `#4C5139`, text `#3A1F1B`. They replace the black and off-white scheme in §4.
 
-Sections 2, 6 and 7 have their text in the code, not in admin settings. The AI images left in `public/images` are not used.
+### 6.1 Home
+Keeps all of Sutar's sections, rewritten for Look In:
+1. Announcement bar (text from settings, split on "·")
+2. Hero: model cut-out in front of the LOOK IN wordmark, "Shop the collection"
+3. Category strip (up to 3 categories chosen in settings)
+4. New season split
+5. Service strip (titles from settings)
+6. "New in": the 8 newest active products
+7. Lookbook (hidden for now)
+8. Fabric guide (general facts about fabrics, no sourcing claims)
+9. Ordering ("Packed by our own hands" and three steps)
+10. "See it first": WhatsApp and Instagram buttons once filled in
+11. Footer
+
+Sections 4 and 7 to 9 have their text and photos in the code, not in admin settings. Photos in `public/images` are AI-generated stand-ins.
 
 ### 6.2 Shop (`/shop`)
 - Product grid: 2 columns on mobile, 4 on desktop
@@ -334,7 +335,7 @@ The schema lives in `supabase/migrations/` and is checked by `npm run db:check`.
 - [ ] At least 10 real products with real photos
 - [ ] Policy pages filled in with the client's actual policies
 - [ ] Order alert emails tested (if the switch is turned on)
-- [ ] Every photo placeholder filled with a real photo, and unused images removed from `public/images`
+- [ ] Every Sutar image and text removed
 - [ ] Every placeholder in [ASK.md](ASK.md) replaced with the client's real answer
 
 ---
@@ -343,7 +344,7 @@ The schema lives in `supabase/migrations/` and is checked by `npm run db:check`.
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | Setup | Next.js repo, Supabase project, schema + RLS + functions, Razorpay test keys, deployed to staging |
-| M1 | Design system + home | Design tokens, nav, footer, announcement bar, home page with real content (§4) |
+| M1 | Design system + home | Sutar tokens in Tailwind, nav, footer, announcement bar, home page with real content. **Colour treatment decided with impeccable + taste first** |
 | M2 | Admin: products | Owner can log in and add or edit products with photos and stock per size from a phone |
 | M3 | Catalogue | Shop page with filters and product page with sizes, stock and COD badge, reading real data |
 | M4 | Cart + checkout | Cart, checkout, Razorpay (test mode) + webhook, COD, stock reduction, owner email |
@@ -367,8 +368,8 @@ Questions still waiting on the client are tracked in **[ASK.md](ASK.md)**. None 
 | Q4 | Exchange / return policy | Pending. Policy text is a setting, placeholder text until confirmed → ASK.md |
 | Q5 | Sizes and size chart | Generic default sizes and chart; the owner can change both for each product when uploading it (§8.3) |
 | Q6 | GST invoices | Probably not needed; no invoices in v1 → ASK.md |
-| Q7 | Photos | Client provides them. Placeholders until then; no AI images (§4) |
-| Q8 | Template licence | Astral Threads is a paid template; we use its general style only (§4) |
+| Q7 | Photos and hero cut-out | Client provides them; if not, we generate them with an AI image tool (§4.3) |
+| Q8 | Template licence | Resolved: the Sutar template is our own work |
 | Q9 | Order alert email | Alerts **off** by default; when on, they go to `adishshah2299@gmail.com` (§7.4) |
 | Q10 | Categories | Common kurti-store categories at launch, editable in admin (§8.4) |
 | Q11 | About / brand story | Will be written later. About page uses placeholder text; craft sections hidden until real content exists → ASK.md |

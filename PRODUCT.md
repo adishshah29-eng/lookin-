@@ -27,8 +27,9 @@ The owner packs orders by hand and answers tracking questions on WhatsApp.
 Guest checkout, stock per size, per-product COD switch, owner admin. Out of scope for v1: SPEC.md §1.
 
 ## Brand Commitments
-Name: Look In. The client approved the Sutar template's design (off-white, near-black, Archivo, square buttons,
-3:4 product cards). Product photos are in full colour, never greyscale.
+Name: Look In. On 2026-11-28 the earlier Sutar design was replaced by a new one (SPEC.md §4): rounded cards,
+pale mint tiles, near-navy ink. The client has not approved it yet. Kurtis are daily and festive wear.
+Product photos are in full colour, never greyscale. Placeholders until real photos exist.
 
 ## Evidence on Hand
 No product photos, reviews, prices or brand story yet. Do not invent any.

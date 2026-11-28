@@ -49,8 +49,5 @@ next-env.d.ts
 # supabase cli state
 supabase/.temp/
 
-# reference photos without publishing permission
-public/images/ref/
-
-# temporary colour preview (contains reference photos)
-public/colour-options.html
+# older reference photos, kept on this computer only
+docs/old-sutar/references/

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin", "latin-ext"] });
+// latin-ext carries the ₹ sign
+const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
+const head = Plus_Jakarta_Sans({ variable: "--font-head", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   title: "Look In",
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${body.variable} ${head.variable}`}>
       <body>{children}</body>
     </html>
   );

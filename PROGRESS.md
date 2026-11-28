@@ -19,16 +19,16 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 - [ ] Deployed to Vercel (dev)
 
 ## M1 · Design system + home
-- [x] Sutar page replicated in Next.js first
-- [x] Look In name and text; Sutar's images and made-up claims removed
-- [x] All sections back, rewritten for kurtis: season, lookbook, fabric guide, ordering, "see it first"
-- [x] AI-generated stand-in photos (ChatGPT): hero model, studio kurtis, lookbook, fabric, packing; warm cast removed
-- [x] Product photos in full colour; phone header centred with 44px tap targets
-- [x] Announcement bar, service strip, categories, new-in and footer read from the database
+- [x] ~~Sutar design replicated first~~ (replaced by the new design below)
+- [x] New design chosen: style of the Astral Threads template, our own code and text (SPEC.md §4)
+- [x] Home page rebuilt: hero collage, category strip, categories, new arrivals, ordering, fabric guide, featured piece, services, questions, "see it first", footer
+- [x] Every photo is a labelled placeholder (AI stand-ins no longer used)
+- [x] Announcement bar, categories, new arrivals, services, exchange text and footer read from the database
 - [x] Home page checked at 1440px and phone width; lint and build pass
-- [ ] Lookbook: hidden for now (`SHOW_LOOKBOOK` in `src/app/page.tsx`)
-- [ ] Your approval of the home page
-- [ ] Real Look In photos replace the AI stand-ins, or the client approves them *(before launch)*
+- [ ] Your approval of the new home page, then the client's
+- [ ] Reference photos (`public/images/ref`) in the hero, categories and sample cards, development only; other photo boxes still empty
+- [ ] Real Look In photos replace the reference photos and placeholders *(before launch)*
+- [ ] Choose which 3 categories show on the home page (now Anarkali, Straight, A-line; `show_on_home`)
 - [ ] WhatsApp / Instagram buttons appear *(need the real number and link, ASK.md A8)*
 - [ ] Nav and footer shared across pages, with real links *(done with the shop page, M3)*
 
@@ -86,3 +86,5 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 | 2026-11-28 | Three colour options rejected; Sutar design replicated first, changes to follow. |
 | 2026-11-28 | Home page rebranded to Look In and connected to Supabase. |
 | 2026-11-28 | All home sections restored for kurtis with AI stand-in photos. |
+| 2026-11-28 | Sutar design replaced: new home page in the Astral Threads style, with photo placeholders. |
+| 2026-11-28 | New site made the main one; old Sutar code and unused AI images removed, older documents kept in `docs/old-sutar`. |
