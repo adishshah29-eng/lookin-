@@ -530,19 +530,97 @@ padding:4px clamp(16px,3.4vw,44px);scroll-padding-inline:16px}
 .chart thead th{background:var(--champagne);font-weight:600}
 .chart tbody th{font-weight:600}
 
-/* the blog */
-.blog blockquote{margin:18px 0 28px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
-.blog h3{margin:24px 0 8px;font-size:18px}
-.blog .post-group:first-of-type h2{margin-top:0}
+/* the blog: the list of guides */
+/* the top bar's look is for the top bar only, not the lists inside the blog */
+.blog nav{position:static;z-index:auto;border:0;background:none}
+.blog article a{color:var(--rose);text-decoration:underline;text-underline-offset:3px}
+.blog-list{padding-bottom:var(--space)}
+.blog-list .filter-cats{margin-bottom:0}
+.blog .post-group{padding-top:clamp(48px,6vw,80px);scroll-margin-top:96px}
+.blog-list .filter-cats + .post-group{padding-top:clamp(28px,3vw,40px)}
+.blog .post-group .head h2{margin:0;font-size:clamp(28px,3vw,38px)}
+.blog .post-group ul{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--gap);padding:0;list-style:none}
+.blog .post-group li{position:relative;grid-column:span 2;display:flex;flex-direction:column;gap:10px;margin:0;overflow:hidden;
+padding:clamp(22px,2.2vw,30px);border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);
+transition:translate .25s,box-shadow .25s,border-color .25s}
+.blog .post-group li[data-wide]{grid-column:span 3;min-height:220px;
+background:linear-gradient(rgba(251,222,216,.42),rgba(251,222,216,.42)),url(/images/silk.webp) center/cover}
+.blog .post-group li[data-alone]{grid-column:1/-1}
+/* the fine gold frame of the category cards */
+.blog .post-group li::after{content:"";position:absolute;inset:7px;border:1px solid rgba(201,154,77,.45);border-radius:9px;pointer-events:none}
+.blog .post-group li img{position:absolute;right:-34px;bottom:-14px;width:120px;height:auto;rotate:-16deg;pointer-events:none;
+filter:drop-shadow(0 6px 6px rgba(134,35,55,.14));transition:translate .5s cubic-bezier(.2,.8,.3,1)}
+.blog .post-group h3{position:relative;margin:0;font-size:clamp(19px,1.6vw,22px);color:var(--rose)}
+.blog .post-group li[data-wide] h3{max-width:22ch;font-size:clamp(22px,2.2vw,30px)}
+.blog .post-group li p{position:relative;max-width:56ch;margin:0;font-size:14px}
+.blog .post-group .meta{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px;font-size:13px;font-weight:600;color:var(--rose)}
+.blog .post-group .meta .icon{transition:translate .3s}
+/* the whole card opens the guide; the title stays the link's name */
+.blog .post-group h3 a::before{content:"";position:absolute;z-index:1;inset:0}
+.blog .post-group h3{position:static}
+.blog .post-group h3 a{color:inherit;text-decoration:none}
+.blog .post-group li:hover{translate:0 -3px;border-color:var(--rose);box-shadow:0 14px 28px -14px rgba(134,35,55,.35)}
+.blog .post-group li:hover .meta .icon{translate:4px 0}
+.blog .post-group li:hover img{translate:-6px -5px}
+.blog .post-group li:focus-within{outline:2px solid var(--rose);outline-offset:3px}
+.blog .post-group h3 a:focus-visible{outline:none}
+@media(max-width:1000px){
+.blog .post-group ul{grid-template-columns:repeat(2,1fr)}
+.blog .post-group li,.blog .post-group li[data-wide]{grid-column:span 1;min-height:0}
+.blog .post-group ul[data-odd] li:first-child{grid-column:1/-1}
+}
+@media(max-width:640px){.blog .post-group li,.blog .post-group li[data-wide]{grid-column:1/-1}}
+
+/* the blog: one guide. Contents on the left, the text in a readable column, more to read on the right */
+.blog .article{display:grid;grid-template-columns:minmax(0,230px) minmax(0,680px) minmax(0,290px);justify-content:space-between;
+align-items:start;column-gap:clamp(24px,3.4vw,56px);padding-bottom:var(--space)}
+.contents-rail,.more-rail{position:sticky;top:100px;display:grid;gap:20px}
+.blog .article h2{margin:0}
+.contents-rail h2,.more-rail h2{font-size:20px}
+.contents-rail .back{justify-self:start;line-height:44px;font-weight:600;font-size:14px;color:var(--rose)}
+.blog .article :is(.contents-rail,.contents-small) ol{margin-top:8px;padding:0;list-style:none}
+.blog .article :is(.contents-rail,.contents-small) li{margin:0;border-top:1px solid var(--line)}
+.blog .article :is(.contents-rail,.contents-small) li a{display:flex;align-items:center;min-height:44px;padding:6px 0;
+font-size:13px;line-height:1.45;color:var(--mid);text-decoration:none}
+.blog .article :is(.contents-rail,.contents-small) li a:hover{color:var(--rose);text-decoration:underline}
+.contents-small{display:none}
+.article-body{min-width:0;font-size:16px;line-height:1.75}
+.blog .article article h2{margin:44px 0 12px;font-size:clamp(23px,2.2vw,28px);line-height:1.25;scroll-margin-top:120px}
+.blog .article article h3{margin:28px 0 8px;font-size:19px}
+.blog blockquote{margin:24px 0 8px;padding:22px 24px;border-radius:var(--radius);background:var(--blush);
+outline:1px solid rgba(201,154,77,.55);outline-offset:-7px}
 .blog ol{list-style:decimal;padding-left:20px}
-.blog article :is(ul,ol,.chart,blockquote) + p,.blog p + :is(ul,ol){margin-top:12px}
+.blog article :is(ul,ol,.chart,blockquote) + p,.blog article p + :is(ul,ol){margin-top:14px}
+.blog .chart{margin-top:16px;font-size:14px;line-height:1.5}
 .blog .chart table{text-align:left}
+@media(max-width:480px){.blog .chart{font-size:13px}.blog .chart th,.blog .chart td{padding:9px 6px}}
 .blog .draft{margin-bottom:20px;padding:10px 14px;border-radius:12px;background:var(--blush);font-weight:600;font-size:13px}
-.blog .post-group ul,.blog .more-guides ul{list-style:none;padding:0}
-.blog .post-group li{padding:8px 0 18px;border-bottom:1px solid var(--line)}
-.blog .post-group h3{margin:6px 0}
-.blog .post-group .note{text-align:left;font-size:13px}
-.blog .more-guides a{display:inline-block;line-height:44px}
+.blog .more-guides ul{margin-top:8px;padding:0;list-style:none}
+.blog .more-guides li{margin:0;border-top:1px solid var(--line)}
+.blog .more-guides a{display:flex;align-items:center;min-height:56px;padding:10px 0;font:500 16px/1.35 var(--font-head),Georgia,serif;text-decoration:none}
+.blog .more-guides a:hover{text-decoration:underline}
+.shop-card{display:grid;justify-items:stretch;gap:10px;padding:24px;border:1px solid var(--line);border-radius:var(--radius);
+background:var(--paper);text-align:center}
+.shop-card p{margin-bottom:4px;font:500 18px/1.35 var(--font-head),Georgia,serif;color:var(--rose)}
+/* two columns: contents join the right-hand side */
+@media(max-width:1199px){
+.blog .article{grid-template-columns:minmax(0,680px) minmax(0,280px);grid-template-rows:auto 1fr;justify-content:center}
+.article-body{grid-column:1;grid-row:1/span 2}
+.contents-rail{grid-column:2;grid-row:1;position:static}
+.more-rail{grid-column:2;grid-row:2;position:static;margin-top:32px}
+}
+@media(max-width:899px){
+.blog .article{grid-template-columns:minmax(0,680px);grid-template-rows:none}
+.contents-rail,.article-body,.more-rail{grid-column:1;grid-row:auto}
+.contents-rail nav{display:none}
+.contents-rail{margin-bottom:8px}
+.contents-small{display:block;margin-bottom:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:0 18px}
+.contents-small summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-weight:600;cursor:pointer;list-style:none}
+.contents-small summary::-webkit-details-marker{display:none}
+.contents-small[open] summary .icon{rotate:45deg}
+.contents-small ol{padding-bottom:8px!important}
+.more-rail{margin-top:48px}
+}
 
 @media(prefers-reduced-motion:reduce){
 *{animation:none!important;transition:none!important}

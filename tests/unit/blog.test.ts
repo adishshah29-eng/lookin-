@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { blogPostingJsonLd, parsePost, readingMinutes, renderMarkdown, visiblePosts } from "../../src/lib/blog.ts";
+import { blogPostingJsonLd, headings, parsePost, readingMinutes, renderMarkdown, visiblePosts } from "../../src/lib/blog.ts";
 
 const file = (front: string, body = "Words.") => `---\n${front}\n---\n\n${body}\n`;
 const FRONT = 'title: "A title"\ndescription: "What it covers."\ndate: "2026-11-29"\nauthor: "Look In"\ncategory: "Care"';
@@ -41,7 +41,12 @@ describe("article files", () => {
 describe("markdown", () => {
   test("headings, paragraphs, lists and bold", () => {
     const html = renderMarkdown("## One\n\nSome **bold** text\nacross two lines.\n\n### Two\n\n- a\n- b\n\n1. c\n2. d");
-    assert.equal(html, "<h2>One</h2>\n<p>Some <strong>bold</strong> text across two lines.</p>\n<h3>Two</h3>\n<ul><li>a</li><li>b</li></ul>\n<ol><li>c</li><li>d</li></ol>");
+    assert.equal(html, "<h2 id=\"one\">One</h2>\n<p>Some <strong>bold</strong> text across two lines.</p>\n<h3>Two</h3>\n<ul><li>a</li><li>b</li></ul>\n<ol><li>c</li><li>d</li></ol>");
+  });
+  test("main headings are listed with the same address they are given", () => {
+    assert.deepEqual(headings("## Why does it **shrink**?\ntext\n### Not listed\n## A [link](/size-guide)"),
+      [{ id: "why-does-it-shrink", text: "Why does it shrink?" }, { id: "a-link", text: "A link" }]);
+    assert.match(renderMarkdown("## Why does it **shrink**?"), /<h2 id="why-does-it-shrink">/);
   });
   test("a quoted box keeps its list", () => {
     assert.equal(renderMarkdown("> **Key Takeaways**\n> - one\n> - two"), "<blockquote><p><strong>Key Takeaways</strong></p>\n<ul><li>one</li><li>two</li></ul></blockquote>");

@@ -39,6 +39,15 @@ const inline = (text: string) =>
         : href.startsWith("https://") ? `<a href="${href}" rel="noopener">${label}</a>`
           : label);
 
+const anchor = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** An article's main headings, for its list of contents. */
+export const headings = (markdown: string) =>
+  [...markdown.matchAll(/^## (.+?)\s*$/gm)].map(([, text]) => {
+    const words = text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "");
+    return { id: anchor(words), text: words };
+  });
+
 const cells = (row: string) => row.replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim()));
 
 export function renderMarkdown(markdown: string): string {
@@ -58,7 +67,8 @@ export function renderMarkdown(markdown: string): string {
     if (!line.trim()) i++;
     else if (heading) {
       const level = heading[1].length;
-      html.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+      const id = level === 2 ? ` id="${headings(line)[0].id}"` : "";
+      html.push(`<h${level}${id}>${inline(heading[2])}</h${level}>`);
       i++;
     } else if (line.startsWith(">")) html.push(`<blockquote>${renderMarkdown(take(/^> ?/).join("\n"))}</blockquote>`);
     else if (line.startsWith("- ")) html.push(`<ul>${items(take(/^- /))}</ul>`);

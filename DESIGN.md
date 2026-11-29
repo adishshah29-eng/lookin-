@@ -47,6 +47,8 @@ Montserrat for everything else.
 - Filters and sizes are pill chips; the chosen one is filled deep rose; a sold-out size is struck through.
 - Shop filters: a row of category pills ("All" first), then one ruled bar with the count, "Clear filters" and three pill drop-downs (Size, Colour with swatches, Sort), one open at a time. A drop-down with a choice is tinted blush and names it. On a phone the categories slide sideways and each drop-down panel spans the bar.
 - The cart opens in a drawer from the right; payment choices are two bordered rows, the chosen one blush.
+- Blog list: pills to jump to a topic, then full-width grids of cards with the category cards' gold frame; where a row would be left short, cards widen onto silk with a petal. Two to a row on a tablet, one on a phone.
+- A guide: contents on the left, text in a column of about 680px, "Read next" and size-guide links on the right (both side columns stay in view). Below 1200px they share one side column; on a phone the contents fold away above the text.
 - Icons are line drawings in `src/app/(store)/icons.tsx`.
 
 ## Imagery
