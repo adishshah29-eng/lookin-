@@ -90,6 +90,7 @@ That template is a paid product. We use only its general style: our own code, te
 | `/admin` | Dashboard |
 | `/admin/orders` · `/admin/orders/[id]` | Order list and order detail |
 | `/admin/products` · `/admin/products/new` · `/admin/products/[id]` | Product list, add product, edit product |
+| `/admin/categories` | Categories |
 | `/admin/settings` | Shop settings |
 
 ---
@@ -222,14 +223,14 @@ COD orders start at "placed".
   - **Sizes and stock**: one row per size, stock count for each. New products start with a generic size list (XS · S · M · L · XL · XXL · 3XL); the owner can add, rename or remove sizes for each product
   - **Size chart**: each product starts with the generic default chart from settings. The owner can edit it for that product (rows = sizes, columns = measurements such as bust, waist, length) or keep the default
   - **COD available** switch (default **off**)
-  - Photos: upload up to 8, drag to reorder, the first is the main photo. Photos are resized in the browser to a maximum of 1600px before upload
+  - Photos: upload up to 8, reorder with arrow buttons or "Make main" (dragging is unreliable on phones), the first is the main photo. Photos are resized in the browser to a maximum of 1600px before upload
   - Active switch: hidden products don't appear in the store but stay in past orders
 - Deleting is a soft delete (`is_active = false`), so past orders never lose their product.
 
 ### 8.4 Settings (one row in the `settings` table)
 Shop name, WhatsApp number, contact phone/email, shop address, announcement bar text, service strip text (4 items), shipping fee, free-shipping threshold, global COD switch, the 3 home-page categories, Instagram URL, default size chart, order alert emails switch (off by default) + alert email address, exchange/return policy text.
 
-**Categories** are managed in settings (add, rename, reorder, delete). Launch with the categories most kurti stores use: **Anarkali · Straight · A-line · Kurti Sets · Festive · Daily Wear**.
+**Categories** are managed at `/admin/categories` (add, rename, reorder, delete, choose the 3 home-page ones). Launch with the categories most kurti stores use: **Anarkali · Straight · A-line · Kurti Sets · Festive · Daily Wear**.
 
 **Placeholder values until the client confirms (see [ASK.md](ASK.md)):** shipping fee ₹0, free-shipping threshold off, a generic 7-day size-exchange policy marked as placeholder text.
 

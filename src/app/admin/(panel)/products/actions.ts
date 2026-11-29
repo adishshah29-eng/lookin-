@@ -1,0 +1,131 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/admin";
+import { MAX_PHOTOS, parseProduct, slugify } from "@/lib/product";
+import type { ActionState } from "../../action-form";
+
+const ok = { error: "" };
+const uuid = (value: unknown) => z.uuid().parse(value);
+const MAX_PHOTO_BYTES = 2.5 * 1024 * 1024; // photos arrive already resized
+
+export async function saveProduct(id: string | null, _: ActionState, form: FormData): Promise<ActionState> {
+  const db = await requireAdmin();
+  const { data, error } = parseProduct(form);
+  if (!data) return { error: error! };
+  const { variants, slug, colour_hex, ...fields } = data;
+  const wanted = slugify(slug) || slugify(data.name) || "kurti";
+  const row = { ...fields, slug: wanted, colour_hex: colour_hex ?? null };
+  const slugTaken = { error: "Another product already uses that web address. Change it and save again." };
+
+  const newVariants = (productId: string) =>
+    variants.flatMap((v, position) => (v.id ? [] : [{ product_id: productId, size: v.size, stock: v.stock, position }]));
+
+  if (id === null) {
+    let created = await db.from("products").insert(row).select("id").single();
+    // two kurtis with one name: only an address we made up ourselves gets a suffix
+    if (created.error?.code === "23505" && !slug) {
+      created = await db.from("products").insert({ ...row, slug: `${wanted}-${randomUUID().slice(0, 4)}` }).select("id").single();
+    }
+    if (created.error) return created.error.code === "23505" ? slugTaken : { error: `Could not save: ${created.error.message}` };
+    const productId: string = created.data.id;
+    const sizes = await db.from("product_variants").insert(newVariants(productId).map((v) => ({ ...v })));
+    if (sizes.error) {
+      await db.from("products").delete().eq("id", productId); // so saving again doesn't make a second copy
+      return { error: `Could not save the sizes: ${sizes.error.message}` };
+    }
+    updateTag("shop");
+    redirect(`/admin/products/${productId}?saved=new`);
+  }
+
+  uuid(id);
+  const updated = await db.from("products").update(row).eq("id", id).select("id");
+  if (updated.error) return updated.error.code === "23505" ? slugTaken : { error: `Could not save: ${updated.error.message}` };
+  if (!updated.data.length) return { error: "This product no longer exists." };
+  updateTag("shop");
+
+  const failed = (message: string) => ({ error: `The details were saved, but not all sizes: ${message}` });
+  // removed sizes go first, so their names are free to use again
+  const kept = variants.flatMap((v) => (v.id ? [v.id] : []));
+  let removal = db.from("product_variants").delete().eq("product_id", id);
+  if (kept.length) removal = removal.not("id", "in", `(${kept.join(",")})`);
+  const removed = await removal;
+  if (removed.error) return failed(removed.error.message);
+
+  for (const [position, v] of variants.entries()) {
+    if (!v.id) continue;
+    // stock is written only if the owner changed it, so a sale made meanwhile isn't undone
+    const change = { size: v.size, position, ...(v.stock !== v.was && { stock: v.stock }) };
+    const result = await db.from("product_variants").update(change).eq("id", v.id).eq("product_id", id);
+    if (result.error) return failed(result.error.message);
+  }
+  const added = newVariants(id);
+  if (added.length) {
+    const result = await db.from("product_variants").insert(added);
+    if (result.error) return failed(result.error.message);
+  }
+  redirect(`/admin/products/${id}?saved=1`);
+}
+
+export async function setActive(id: string, active: boolean): Promise<ActionState> {
+  const db = await requireAdmin();
+  const result = await db.from("products").update({ is_active: active === true }).eq("id", uuid(id));
+  if (result.error) return { error: `Could not change it: ${result.error.message}` };
+  updateTag("shop");
+  return ok;
+}
+
+export async function addPhoto(productId: string, form: FormData): Promise<ActionState> {
+  const db = await requireAdmin();
+  uuid(productId);
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.type !== "image/jpeg" || file.size === 0) return { error: "That file is not a photo we can use." };
+  if (file.size > MAX_PHOTO_BYTES) return { error: "That photo is too large." };
+
+  const existing = await db.from("product_images").select("position").eq("product_id", productId);
+  if (existing.error) return { error: `Could not upload: ${existing.error.message}` };
+  if (existing.data.length >= MAX_PHOTOS) return { error: `A product can have ${MAX_PHOTOS} photos at most.` };
+  const position = Math.max(-1, ...existing.data.map((i) => i.position)) + 1;
+
+  const path = `${productId}/${randomUUID()}.jpg`;
+  const bucket = db.storage.from("product-images");
+  const upload = await bucket.upload(path, file, { contentType: "image/jpeg", cacheControl: "31536000" });
+  if (upload.error) return { error: `Could not upload: ${upload.error.message}` };
+  const saved = await db.from("product_images").insert({ product_id: productId, storage_path: path, position });
+  if (saved.error) {
+    await bucket.remove([path]);
+    return { error: `Could not upload: ${saved.error.message}` };
+  }
+  updateTag("shop");
+  return ok;
+}
+
+/** Photo ids in the order wanted; the first is the main photo. */
+export async function orderPhotos(productId: string, ids: string[]): Promise<ActionState> {
+  const db = await requireAdmin();
+  uuid(productId);
+  const list = z.array(z.uuid()).max(MAX_PHOTOS).parse(ids);
+  for (const [position, id] of list.entries()) {
+    const result = await db.from("product_images").update({ position }).eq("id", id).eq("product_id", productId);
+    if (result.error) return { error: `Could not reorder: ${result.error.message}` };
+  }
+  updateTag("shop");
+  return ok;
+}
+
+export async function removePhoto(productId: string, id: string): Promise<ActionState> {
+  const db = await requireAdmin();
+  const removed = await db.from("product_images").delete().eq("id", uuid(id)).eq("product_id", uuid(productId)).select("storage_path");
+  if (removed.error) return { error: `Could not remove it: ${removed.error.message}` };
+  const path = removed.data[0]?.storage_path;
+  if (path) {
+    // a past order may still show this photo, so keep the file then
+    const used = await db.from("order_items").select("id").eq("image_path", path).limit(1);
+    if (!used.error && !used.data.length) await db.storage.from("product-images").remove([path]);
+  }
+  updateTag("shop");
+  return ok;
+}

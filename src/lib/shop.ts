@@ -10,6 +10,8 @@ const db = () =>
 export const imageUrl = (path: string) =>
   `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path}`;
 
+export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
+
 /** Everything the home page and the site frame need. Admin saves call updateTag("shop"). */
 export async function getShop() {
   "use cache";

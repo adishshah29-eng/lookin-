@@ -3,7 +3,7 @@
 Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client questions are in [ASK.md](ASK.md).
 `[x]` done and checked · `[ ]` not done yet
 
-**Current milestone:** M1 Home page, waiting on your review (M0 still needs Razorpay keys and Vercel)
+**Current milestone:** M2 Admin built, waiting for your try on the real database at `/admin` (M1 still waits on your review, M0 on Razorpay keys)
 
 ## M0 · Setup
 - [x] Next.js 16 app (TypeScript, Tailwind, App Router) in this folder; lint and build pass
@@ -15,8 +15,8 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 - [x] `npm run db:verify` passes (8 of 8)
 - [x] Admin account created (developer login; add the client's own before launch)
 - [ ] Razorpay test keys added to `.env.local` *(you)*
-- [x] Git repository initialised (nothing committed yet)
-- [ ] Deployed to Vercel (dev)
+- [x] Git repository on GitHub (`adishshah29-eng/lookin-`)
+- [x] Deployed to Vercel (dev): https://lookin-sable.vercel.app
 
 ## M1 · Design system + home
 - [x] ~~Sutar design replicated first~~ (replaced by the new design below)
@@ -33,13 +33,16 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 - [ ] Nav and footer shared across pages, with real links *(done with the shop page, M3)*
 
 ## M2 · Admin: products
-- [ ] Admin login and protected `/admin`
-- [ ] Phone-first admin layout
-- [ ] Product list
-- [ ] Add / edit product: details, price, colour, COD switch, active switch
-- [ ] Sizes, stock per size, size chart per product
-- [ ] Photo upload, resize, reorder
-- [ ] Categories management
+Checked on 2026-11-29 in the browser against a local stand-in for Supabase running the real migrations.
+
+- [x] Admin login and protected `/admin`
+- [x] Phone-first admin layout (bottom tabs on a phone, sidebar on a computer)
+- [x] Product list with show / hide switch
+- [x] Add / edit product: details, price, colour, COD switch, active switch
+- [x] Sizes, stock per size, size chart per product
+- [x] Photo upload, resize, reorder (arrow buttons and "Make main")
+- [x] Categories management (`/admin/categories`)
+- [ ] Tried on the real Supabase: sign in, add one product with photos, see it on the home page *(you)*
 
 ## M3 · Catalogue
 - [ ] Shop page with size, colour, category and price filters
@@ -88,3 +91,4 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 | 2026-11-28 | All home sections restored for kurtis with AI stand-in photos. |
 | 2026-11-28 | Sutar design replaced: new home page in the Astral Threads style, with photo placeholders. |
 | 2026-11-28 | New site made the main one; old Sutar code and unused AI images removed, older documents kept in `docs/old-sutar`. |
+| 2026-11-29 | Admin built: login, products, sizes and stock, photos, categories. Not yet committed. |

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { SAMPLE_PRODUCTS } from "@/lib/samples";
-import { getShop, imageUrl } from "@/lib/shop";
+import { getShop, imageUrl, rupees } from "@/lib/shop";
 import "./home.css";
 
 // hero collage, left to right; each label is the photo that belongs in that tile
@@ -32,8 +32,6 @@ const FABRICS = [
   ["Silk blend", "A gentle sheen for festive wear"],
   ["Georgette", "Light and flowing"],
 ];
-
-const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
 
 /** A bundled or Supabase Storage photo, or a labelled placeholder until there is one. */
 function Photo({ path, label, sizes = "100vw" }: { path?: string; label: string; sizes?: string }) {
