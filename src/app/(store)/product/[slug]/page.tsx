@@ -6,7 +6,8 @@ import { LOW_STOCK, published, shopHref, soldOut, whatsappLink } from "@/lib/cat
 import { ordersOpen } from "@/lib/server";
 import { getShop, photoSrc, rupees, siteUrl } from "@/lib/shop";
 import type { SizeChart } from "@/lib/product";
-import { Colour, Photo, photoLabel, Price, SizeTable } from "../../parts";
+import { Icon, serviceIcon } from "../../icons";
+import { Colour, liveServices, MoreKurtis, Photo, photoLabel, Price, SizeTable } from "../../parts";
 import { Gallery } from "./gallery";
 import { Sizes } from "./sizes";
 
@@ -45,8 +46,12 @@ export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
 }
 
 async function Details({ params }: { params: PageProps<"/product/[slug]">["params"] }) {
-  const { settings, categories, product: p } = await find(params);
+  const { settings, categories, products, product: p } = await find(params);
   if (!p) notFound();
+  const whatsapp = whatsappLink(String(settings.whatsapp_number));
+  // only promises that hold today, as on the home page
+  const services = liveServices(settings.service_strip as string[], ordersOpen(), Boolean(whatsapp))
+    .filter((s) => !/\bcod\b|cash on delivery/i.test(s) || (p.cod_available && settings.cod_enabled));
 
   const category = categories.find((c) => c.id === p.category_id);
   const chart = p.size_chart ?? (settings.size_chart as SizeChart);
@@ -87,11 +92,16 @@ async function Details({ params }: { params: PageProps<"/product/[slug]">["param
           <Colour name={p.colour_name} hex={p.colour_hex} />
           {p.cod_available && settings.cod_enabled && <p className="badge">Cash on Delivery available</p>}
           <Sizes key={p.id} sizes={p.product_variants} lowStock={LOW_STOCK} canOrder={ordersOpen()}
-            whatsapp={whatsappLink(String(settings.whatsapp_number))}
+            whatsapp={whatsapp}
             message={{ name: p.name, url: `${siteUrl}/product/${p.slug}` }}>
             <SizeTable chart={chart} />
           </Sizes>
-          {p.description && <p className="description">{p.description}</p>}
+          {services.length > 0 && (
+            <ul className="promises">
+              {services.map((s) => <li key={s}><Icon name={serviceIcon(s)} />{s}</li>)}
+            </ul>
+          )}
+          {p.description && <><h2 className="about-kurti">About this kurti</h2><p className="description">{p.description}</p></>}
           {facts.length > 0 && (
             <dl>
               {facts.map(([term, value]) => (
@@ -105,6 +115,7 @@ async function Details({ params }: { params: PageProps<"/product/[slug]">["param
           </p>
         </div>
       </div>
+      <MoreKurtis products={products} exclude={p.id} categoryId={p.category_id} />
     </>
   );
 }

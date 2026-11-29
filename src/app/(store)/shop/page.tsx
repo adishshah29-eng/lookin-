@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { facets, filterProducts, shopHref, SORTS, type Filters } from "@/lib/catalogue";
 import { getShop, photoSrc } from "@/lib/shop";
-import { ProductCard, Rule, Soon } from "../parts";
+import { Banner, ProductCard, Soon } from "../parts";
 import { Menu } from "./menu";
 
 /** A shared category link previews with that category's name and its first photo. */
@@ -28,11 +28,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/shop">): Pr
 export default function Shop({ searchParams }: PageProps<"/shop">) {
   return (
     <main className="shop">
+      <Banner title="All kurtis" line="Daily cottons and festive sets, in every size we stock." />
       <div className="wrap">
-        <div className="head">
-          <h1>All kurtis</h1>
-          <Rule />
-        </div>
         <Suspense fallback={<p role="status" className="note">Loading the kurtis…</p>}>
           <Results searchParams={searchParams} />
         </Suspense>

@@ -8,18 +8,51 @@ import { Icon } from "./icons";
 
 export const Rule = () => <div className="rule" aria-hidden="true"><i /></div>;
 
-/** A page that is mostly words: About, Contact and the policies. */
-export const Doc = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <main className="doc">
+/** The top of every page but home: the hero's silk, the title, the gold rule, a line under it. */
+export const Banner = ({ title, line, children }: { title: string; line?: React.ReactNode; children?: React.ReactNode }) => (
+  <header className="banner">
+    <span className="banner-petals" aria-hidden="true"><Petal n={1} /><Petal n={3} /><Petal n={2} /></span>
     <div className="wrap">
-      <div className="head">
-        <h1>{title}</h1>
-        <Rule />
-      </div>
+      <h1>{title}</h1>
+      <Rule />
+      {line && <p>{line}</p>}
+      {children}
+    </div>
+  </header>
+);
+
+/** A page that is mostly words: About, Contact and the policies. */
+export const Doc = ({ title, line, children, after }: { title: string; line?: string; children: React.ReactNode; after?: React.ReactNode }) => (
+  <main className="doc">
+    <Banner title={title} line={line} />
+    <div className="wrap">
       <div className="narrow">{children}</div>
+      {after}
     </div>
   </main>
 );
+
+/** The service lines from settings that are true today: tracking only with ordering, WhatsApp only with a number. */
+export const liveServices = (lines: string[], ordering: boolean, whatsapp: boolean) =>
+  lines.filter((s) => s && (ordering || !/track/i.test(s)) && (whatsapp || !/whatsapp/i.test(s)));
+
+/** Four more kurtis: the same category first, then the newest. Nothing when there are none. */
+export function MoreKurtis({ products, title = "You may also like", exclude, categoryId }: {
+  products: Product[]; title?: string; exclude?: string; categoryId?: string | null;
+}) {
+  const others = products.filter((p) => p.id !== exclude && !soldOut(p));
+  const picks = [...others.filter((p) => categoryId && p.category_id === categoryId), ...others.filter((p) => !categoryId || p.category_id !== categoryId)].slice(0, 4);
+  if (!picks.length) return null;
+  return (
+    <section className="more-kurtis">
+      <div className="head">
+        <h2>{title}</h2>
+        <Rule />
+      </div>
+      <div className="cards">{picks.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+    </section>
+  );
+}
 
 // the petals cut from the hero artwork, with their pixel sizes
 const PETALS = [[167, 98], [230, 88], [194, 132]];

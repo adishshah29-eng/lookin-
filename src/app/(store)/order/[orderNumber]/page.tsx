@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { whatsappLink } from "@/lib/catalogue";
 import { getShop } from "@/lib/shop";
+import { Banner } from "../../parts";
 import { Lookup } from "../../track/lookup";
 
 export const metadata: Metadata = { title: "Your order · Look In", robots: { index: false } };
@@ -10,10 +11,8 @@ export const metadata: Metadata = { title: "Your order · Look In", robots: { in
 export default function OrderPage({ params }: PageProps<"/order/[orderNumber]">) {
   return (
     <main className="order">
+      <Banner title="Your order" />
       <div className="wrap">
-        <div className="head">
-          <h1>Order status</h1>
-        </div>
         <div className="narrow">
           <Suspense fallback={<p role="status" className="note">Loading…</p>}>
             <Order params={params} />

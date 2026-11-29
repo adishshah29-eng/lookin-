@@ -38,6 +38,10 @@ Montserrat for everything else.
 ## Components
 - Buttons are pills: filled deep rose, or outlined.
 - Section titles are centred with a thin gold rule and a rose diamond under them. No labels above headings.
+- Every page but home opens with a banner: the hero's silk, the title, the gold rule, one line, three petals at the edges (`Banner` in `parts.tsx`).
+- Pages that would end thin (product, cart, about, a missing kurti) close with four more kurtis, same category first (`MoreKurtis`).
+- Under a product's buttons, and on About, the service lines that hold today show as a ruled list with icons; COD only where the kurti allows it.
+- Footer: wordmark and tagline, then Categories, Shop and Help in three short columns.
 - Category cards: silk ground with a fine gold frame, one fine garment drawing, name, three petals.
 - Product cards: the photo is the card; name, price and colour centred under it.
 - Filters and sizes are pill chips; the chosen one is filled deep rose; a sold-out size is struck through.

@@ -16,7 +16,7 @@ export default async function Contact() {
   const place = encodeURIComponent(address);
 
   return (
-    <Doc title="Contact us">
+    <Doc title="Contact us" line="Questions about a kurti, a size or an order.">
       {!address && !phone && !email && !whatsapp && !instagram ? (
         <p className="note">Our contact details will be here soon.</p>
       ) : (

@@ -253,10 +253,12 @@ background:var(--blush);border-radius:var(--radius);padding-block:8px}
 .follow .panel > :not(img){position:relative}
 .buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
 
-footer{background:var(--champagne);padding:clamp(40px,6vw,72px) 0 28px}
-footer .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:24px}
-footer h2{font:600 13px/1.4 var(--font-body),sans-serif;color:var(--ink);margin-bottom:8px}
+footer{background:var(--champagne);padding:clamp(40px,5vw,64px) 0 24px}
+footer .cols{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:24px}
+footer h2{font:600 12px/1.4 var(--font-body),sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--rose-dark);margin-bottom:8px}
 footer a{display:block;line-height:44px;font-size:14px}
+/* a mouse needs less room than a finger: the columns get shorter */
+@media(pointer:fine) and (min-width:701px){footer .cols a{line-height:34px}}
 footer a:hover{color:var(--rose-dark);text-decoration:underline}
 .tagline{font:italic 400 18px/1.5 var(--font-head),Georgia,serif;color:var(--rose-dark);margin-top:6px}
 footer address{font-style:normal;font-size:13px;margin-top:12px}
@@ -264,7 +266,52 @@ footer address{font-style:normal;font-size:13px;margin-top:12px}
 border-top:1px solid var(--line);margin-top:32px;padding-top:12px;font-size:12px}
 .legal ul{display:flex;flex-wrap:wrap;gap:0 24px;list-style:none}
 .legal a{font-size:12px}
-@media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}footer .cols > div:first-child{grid-column:1/-1}}
+@media(max-width:900px){footer .cols{grid-template-columns:repeat(3,1fr)}footer .cols > div:first-child{grid-column:1/-1}}
+@media(max-width:560px){footer .cols{grid-template-columns:1fr 1fr}footer .cols > div:last-child{grid-column:1/-1}}
+
+/* the top of every page but home: the hero's silk under the title, a few petals */
+.banner{position:relative;overflow:hidden;text-align:center;padding:clamp(40px,6vw,76px) 0 clamp(32px,4.5vw,56px);
+background:url(/images/silk.webp) center/cover,var(--silk);border-bottom:1px solid var(--line)}
+.banner h1{font-size:clamp(34px,4.6vw,56px);color:var(--rose)}
+.banner p{max-width:52ch;margin:14px auto 0;color:var(--mid)}
+.banner .wrap{position:relative}
+.banner-petals img{position:absolute;height:auto;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(110,40,50,.18))}
+.banner-petals img:nth-child(1){width:clamp(70px,9vw,140px);left:-2%;top:12%;rotate:-18deg}
+.banner-petals img:nth-child(2){width:clamp(60px,7vw,110px);right:3%;bottom:-8%;rotate:14deg}
+.banner-petals img:nth-child(3){width:clamp(44px,5vw,80px);right:16%;top:8%;rotate:-30deg;opacity:.75;filter:blur(1.5px)}
+@media(max-width:600px){.banner-petals img:nth-child(3){display:none}}
+.banner + .wrap{padding-top:clamp(28px,4vw,48px)}
+
+/* four more kurtis under a page */
+.more-kurtis{padding-top:clamp(48px,6vw,88px)}
+.more-kurtis .cards{margin-top:4px}
+/* the words pages size their own h2s small; these two are section titles */
+.more-kurtis .head h2,.doc .more-kurtis .head h2{margin:0;font-size:clamp(28px,3.4vw,42px)}
+.doc .about-text h2{margin:0;font-size:clamp(26px,3vw,38px)}
+
+/* promises under the buttons: only the services that hold today */
+.promises{list-style:none;display:grid;gap:10px;width:100%;padding:16px 0;border-block:1px solid var(--line)}
+.promises li{display:flex;align-items:center;gap:12px;font-size:14px}
+.promises .icon{color:var(--rose);font-size:20px}
+.about-kurti{font-size:22px;margin-top:8px}
+
+/* about: a picture beside the words */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1120px;margin:0 auto}
+.about > .tile{aspect-ratio:4/5;height:auto}
+.about-text{display:grid;gap:14px;justify-items:start}
+.about-text h2{font-size:clamp(26px,3vw,38px)}
+.about-text .buttons{margin-top:8px}
+@media(max-width:820px){.about{grid-template-columns:minmax(0,1fr)}.about > .tile{aspect-ratio:4/3}}
+
+/* the cart page: items beside a summary card; the drawer keeps one column */
+.cart-sum .keep{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:6px;font-size:13px;color:var(--mid);text-decoration:underline;text-underline-offset:4px}
+.cart-page .cart-view{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;max-width:1040px;margin:0 auto}
+.cart-page .cart-sum{position:sticky;top:90px;padding:20px;border-radius:var(--radius);background:var(--paper);border:1px solid var(--line)}
+.cart-page .cart-sum .totals{margin-top:0}
+@media(max-width:820px){.cart-page .cart-view{grid-template-columns:minmax(0,1fr)}.cart-page .cart-sum{position:static}}
+
+/* the order lookup sits on a card */
+.order .lookup{padding:clamp(20px,3vw,32px);border-radius:var(--radius);background:var(--paper);border:1px solid var(--line);max-width:460px}
 
 /* wider than the screen the hero was designed on (1520px): the cards, headline and page edges grow with it,
    keeping the same share of the screen. Each vw value equals the pixel value at 1520px. */
@@ -283,7 +330,6 @@ background:var(--rose);color:var(--ivory);font:600 10px/1 var(--font-body),sans-
 
 /* cart and checkout */
 .order{padding-bottom:var(--space);min-height:60vh}
-.order .head{padding-top:clamp(28px,4vw,52px)}
 .empty-cart{display:grid;justify-items:center;gap:20px;padding-block:24px}
 .warn{color:var(--rose-dark);font-weight:600;font-size:13px}
 .wide-btn{width:100%;margin-top:12px}
@@ -350,7 +396,6 @@ background:var(--rose);color:var(--ivory);font:600 10px/1 var(--font-body),sans-
 
 /* shop, product and size guide pages */
 .shop,.product,.guide,.doc{padding-bottom:var(--space);min-height:60vh}
-.shop .head,.guide .head,.doc .head{padding-top:clamp(28px,4vw,52px)}
 .head h1{font-size:clamp(32px,4.4vw,52px);color:var(--rose)}
 .note{color:var(--mid);text-align:center}
 .more{margin-top:32px}

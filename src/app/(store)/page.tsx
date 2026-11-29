@@ -7,7 +7,7 @@ import { ordersOpen } from "@/lib/server";
 import { getShop, rupees } from "@/lib/shop";
 import { Depth } from "./depth";
 import { CategoryIcon, Icon, serviceIcon } from "./icons";
-import { Petal, Photo, photoLabel, ProductCard, Rule, Soon } from "./parts";
+import { liveServices, Petal, Photo, photoLabel, ProductCard, Rule, Soon } from "./parts";
 
 // General facts about common kurti fabrics, not a statement of what the shop stocks.
 const FABRICS = [
@@ -58,9 +58,7 @@ export default async function Home() {
   const instagram = String(settings.instagram_url).startsWith("https://") ? settings.instagram_url : null;
 
   // only promise what works: tracking comes with ordering, WhatsApp with a number
-  const services = (settings.service_strip as string[]).filter(
-    (s) => s && (ordersOpen() || !/track/i.test(s)) && (whatsapp || !/whatsapp/i.test(s)),
-  );
+  const services = liveServices(settings.service_strip as string[], ordersOpen(), Boolean(whatsapp));
   const exchange = published(settings.exchange_policy);
 
   const cod: boolean = settings.cod_enabled;

@@ -64,9 +64,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               {categories.map((c) => <Link href={shopHref({ category: c.slug })} key={c.id}>{c.name}</Link>)}
             </div>
             <div>
-              <h2>Explore</h2>
-              {links.map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
+              <h2>Shop</h2>
+              {links.filter(([href]) => href !== "/#questions").map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
               <Link href="/size-guide">Size guide</Link>
+            </div>
+            <div>
+              <h2>Help</h2>
+              <Link href="/#questions">Questions</Link>
               {ordersOpen() && <Link href="/track">Track your order</Link>}
               <Link href="/about">About us</Link>
               <Link href="/contact">Contact</Link>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { SizeChart } from "@/lib/product";
 import { getShop } from "@/lib/shop";
-import { Rule, SizeTable } from "../parts";
+import { Banner, SizeTable } from "../parts";
 
 export const metadata: Metadata = { title: "Size guide · Look In", description: "Find your kurti size from your body measurements." };
 
@@ -20,12 +20,8 @@ export default async function SizeGuide() {
 
   return (
     <main className="guide">
+      <Banner title="Size guide" line="Some kurtis have their own measurements. Check the size guide on the kurti’s page." />
       <div className="wrap">
-        <div className="head">
-          <h1>Size guide</h1>
-          <Rule />
-          <p>Some kurtis have their own measurements. Check the size guide on the kurti’s page.</p>
-        </div>
         <div className="narrow">
           <SizeTable chart={chart} />
           {how.length > 0 && (
