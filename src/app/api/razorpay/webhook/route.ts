@@ -2,7 +2,7 @@
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { signedBy } from "@/lib/order";
-import { sendOrderAlert, serviceDb } from "@/lib/server";
+import { recordPayment, sendOrderAlert, serviceDb } from "@/lib/server";
 
 const answer = (status: number, message: string) => Response.json({ message }, { status });
 
@@ -12,8 +12,13 @@ export async function POST(request: Request) {
   const body = await request.text();
   if (!signedBy(secret, body, request.headers.get("x-razorpay-signature") ?? "")) return answer(400, "Bad signature");
 
-  const event = JSON.parse(body);
-  if (event.event !== "payment.captured") return answer(200, "Ignored");
+  let event;
+  try {
+    event = JSON.parse(body);
+  } catch {
+    return answer(400, "Unreadable body");
+  }
+  if (event?.event !== "payment.captured") return answer(200, "Ignored");
   const payment = event.payload?.payment?.entity;
   if (typeof payment?.id !== "string" || typeof payment.order_id !== "string") return answer(200, "No order in this payment");
 
@@ -26,12 +31,11 @@ export async function POST(request: Request) {
     console.error(`Payment ${payment.id} is for ${payment.amount}, the order for ${order.data.total}`);
     return answer(200, "Amount does not match");
   }
-  // safe to receive twice: only the first call changes anything
-  const confirmed = await db.rpc("confirm_order", { p_order_id: order.data.id, p_payment_id: payment.id });
-  if (confirmed.error) return answer(500, "Could not confirm the order");
-  if (confirmed.data === true) {
-    revalidateTag("shop", "max");
-    after(() => sendOrderAlert(order.data!.id));
-  }
+  // safe to receive twice: only the first call confirms anything
+  const { id } = order.data;
+  const recorded = await recordPayment(id, payment.id);
+  if (recorded.error !== null) return answer(500, "Could not confirm the order");
+  if (recorded.confirmed) revalidateTag("shop", "max");
+  if (recorded.alert) after(() => sendOrderAlert(id));
   return answer(200, "OK");
 }

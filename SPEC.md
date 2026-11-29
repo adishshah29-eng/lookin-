@@ -158,22 +158,23 @@ Single page, as short as possible:
 2. The server **loads prices and stock from the database**. It never trusts prices sent by the browser. It checks:
    - every variant exists, its product is active, and it has enough stock
    - COD is allowed only if every product allows it **and** the COD switch in settings is on
-   - all fields are present and valid (phone, pincode)
+   - all fields are present and valid (phone, pincode; no hidden characters, sensible lengths)
 3. The server works out subtotal + shipping = total, in **paise (whole numbers)**, and creates the `orders` and `order_items` rows. Each item keeps a **copy** of its name, size and price at the time of purchase.
 
-Ordering is switched on with `CHECKOUT_OPEN=yes`; otherwise there is no cart and checkout says it is coming soon. One phone number can place 5 orders an hour. After an order the customer lands on its order page (§6.6).
+Ordering is switched on with `CHECKOUT_OPEN=yes`; otherwise there is no cart and checkout says it is coming soon. One phone number can place 5 orders an hour; unpaid attempts don't count against the customer (they are limited to 10 an hour per visitor and number). Each checkout attempt carries its own id, so sending it again (a lost connection, a closed payment window) returns the order already made instead of making another. After an order the customer lands on its order page (§6.6).
 
 ### 7.2 Paying online (Razorpay)
 1. After step 7.1, the server creates a Razorpay Order (`amount` in paise, `receipt` = our order number), saves `razorpay_order_id`, and sets `payment_status = pending`.
 2. The browser opens Razorpay Checkout with that order ID, filled in with the customer's name and phone.
 3. When payment succeeds, the browser sends `razorpay_payment_id`, `razorpay_order_id` and `razorpay_signature` to the verify endpoint. The server **checks the HMAC-SHA256 signature** with `RAZORPAY_KEY_SECRET`. If it's valid, in one transaction it sets `payment_status = paid` and `status = placed`, and reduces stock (§7.3).
-4. **Webhook backup:** `/api/razorpay/webhook` receives `payment.captured`, after checking the signature with `RAZORPAY_WEBHOOK_SECRET`. It does the same thing as step 3 and is **safe to receive twice**: if the order is already paid, it does nothing. This covers customers who close the tab before step 3 finishes.
+4. **Webhook backup:** `/api/razorpay/webhook` receives `payment.captured`, after checking the signature with `RAZORPAY_WEBHOOK_SECRET`. It does the same thing as step 3 and is **safe to receive twice**: if the order is already paid, it does nothing, unless it is a *different* payment, which flags the order **"Paid twice"**. This covers customers who close the tab before step 3 finishes. Razorpay must be set to **capture payments automatically**.
 5. Failed or abandoned payments: the order stays `payment_status = pending` and only shows in the admin under a "Payment pending" filter. Its stock is not reduced. These orders are never shown to the customer as placed.
 
 ### 7.3 Stock
 - Stock is reduced **when payment is confirmed** (online) or **when the order is placed** (COD), using a single Postgres function that does `UPDATE … SET stock = stock - qty WHERE stock >= qty` for each item.
+- A cash order is accepted only if every item is still in stock; otherwise nothing is placed and the customer is told.
 - If an online payment succeeds but stock has run out in the meantime (very unlikely at this volume), the order is still accepted and marked **"Needs attention: oversold"** in the admin, so the owner can contact the customer or refund them manually from the Razorpay dashboard.
-- Cancelling an order in the admin offers a "Restock items" checkbox, ticked by default.
+- Cancelling an order in the admin offers a "Restock items" checkbox, ticked by default. If stock was left out, the cancelled order offers "Return stock to the shop". Cancelling is refused if the order or its payment changed since the page was opened.
 
 ### 7.4 New order alert to the owner
 At this volume the owner won't check the dashboard every day, so every confirmed order can send the owner an **email** through Resend: order number, items, total, payment method, and a link to the admin page. (A WhatsApp alert would need the WhatsApp Business API, which is out of scope for version 1.)
@@ -287,10 +288,10 @@ private_settings (id int pk check (id = 1), order_alerts_enabled bool, alert_ema
 **Storage:** a public bucket `product-images`. Only admins can upload or delete.
 
 **Database functions:**
-- `confirm_order(order_id, payment_id)`: in one transaction, marks the order placed (paid or COD), reduces stock and flags it `oversold` if any item fails. Safe to call twice. A payment arriving for a cancelled order is flagged `paid_after_cancel`
+- `confirm_order(order_id, payment_id)`: in one transaction, marks the order placed (paid or COD) and reduces stock. If any item is short, a COD order is refused whole and a paid one is flagged `oversold`. Safe to call twice. A payment arriving for a cancelled order is flagged `paid_after_cancel`
 - Order numbers come from a sequence, as the column default
 
-The schema lives in `supabase/migrations/` and is checked by `npm run db:check`.
+The schema lives in `supabase/migrations/` and is checked by `npm run test:db`.
 
 ---
 

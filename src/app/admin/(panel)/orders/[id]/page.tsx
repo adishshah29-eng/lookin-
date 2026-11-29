@@ -11,7 +11,7 @@ import {
 import { photoSrc } from "@/lib/shop";
 import { ActionForm } from "../../../action-form";
 import { PageHead } from "../../page-head";
-import { changeStatus, clearAttention, saveCourier, saveNotes, setPayment } from "../actions";
+import { changeStatus, clearAttention, returnStock, saveCourier, saveNotes, setPayment } from "../actions";
 import { DeliveryBadge, PaymentBadge } from "../row";
 import { Copy } from "./copy";
 
@@ -140,11 +140,21 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
             </section>
           )}
 
+          {status === "cancelled" && items.some((i) => i.stock_deducted) && (
+            <section className="card grid gap-3">
+              <p>The stock for this order is still taken off the shop.</p>
+              <ActionForm action={returnStock.bind(null, id)} confirm="Add these items back to the shop’s stock?">
+                <button className="ghost">Return stock to the shop</button>
+              </ActionForm>
+            </section>
+          )}
+
           {canCancel(status) && (
             <details className="card">
               <summary className="check">Cancel this order</summary>
               <ActionForm action={changeStatus.bind(null, id, "cancelled")} className="grid gap-3 pt-2"
                 confirm={`Cancel ${o.order_number}? This can’t be undone.`}>
+                <input type="hidden" name="seen" value={`${status} ${payment}`} readOnly />
                 {items.some((i) => i.stock_deducted) && (
                   <label className="check"><input type="checkbox" name="restock" defaultChecked />Restock items</label>
                 )}

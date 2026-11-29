@@ -13,7 +13,8 @@ export default async function Dashboard() {
   await connection(); // "this month" is worked out when the page is asked for
   const since = monthStart(new Date()).toISOString();
   const [month, open, flagged, products] = await Promise.all([
-    db.from("orders").select("total, status, payment_status").gte("created_at", since),
+    // unpaid attempts are left out: they are not orders, and a flood of them would push real ones past the row limit
+    db.from("orders").select("total, status, payment_status").gte("created_at", since).neq("status", "pending_payment"),
     db.from("orders").select(ORDER_ROW).in("status", ["placed", "packed"]).order("created_at"),
     db.from("orders").select(ORDER_ROW).not("needs_attention", "is", null).order("created_at"),
     db.from("products").select("id, name, product_variants(size, stock, position)").eq("is_active", true)
@@ -22,7 +23,7 @@ export default async function Dashboard() {
   const error = month.error ?? open.error ?? flagged.error ?? products.error;
   if (error) throw new Error(`Could not load the dashboard: ${error.message}`);
 
-  const orders = month.data!.filter((o) => o.status !== "pending_payment" && o.status !== "cancelled").length;
+  const orders = month.data!.filter((o) => o.status !== "cancelled").length;
   // money in hand: paid online or cash collected
   const revenue = month.data!.filter((o) => o.payment_status === "paid" || o.payment_status === "cod_collected").reduce((sum, o) => sum + o.total, 0);
   const toShip = open.data as unknown as OrderRowData[];
@@ -37,7 +38,7 @@ export default async function Dashboard() {
       <PageHead title="Home" />
       <div className="grid gap-4">
         <dl className="card metrics">
-          {[["Orders this month", orders], ["Money received this month", rupees(revenue)], ["Still to ship", toShip.length]].map(([label, value]) => (
+          {[["Orders this month", orders], ["Paid, from this month’s orders", rupees(revenue)], ["Still to ship", toShip.length]].map(([label, value]) => (
             <div key={label} className="flex flex-col-reverse justify-end">
               <dt>{label}</dt>
               <dd>{value}</dd>

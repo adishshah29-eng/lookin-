@@ -2,12 +2,14 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { rateLimit } from "@/lib/server";
 import { ACCESS_COOKIE, REFRESH_COOKIE, authClient, cookieOptions, sessionCookies, userClient } from "@/lib/session";
 
 export async function signIn(_: { error: string }, form: FormData) {
   const email = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");
   if (!email || !password) return { error: "Enter your email and password." };
+  if (await rateLimit("signin", 10)) return { error: "Too many tries. Please wait a few minutes." };
 
   const { data, error } = await authClient().auth.signInWithPassword({ email, password });
   if (error || !data.session) {

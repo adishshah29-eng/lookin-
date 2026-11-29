@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { updateTag } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
@@ -42,12 +42,24 @@ export async function saveProduct(id: string | null, _: ActionState, form: FormD
   }
 
   uuid(id);
+  const stockChanged = (size: string) => ({ error: `Stock for size ${size} changed while this page was open, perhaps by a sale. Reload the page, then enter it again.` });
+  const stored = await db.from("product_variants").select("id, size, stock").eq("product_id", id);
+  if (stored.error) return { error: `Could not save: ${stored.error.message}` };
+  const current = new Map(stored.data.map((v) => [v.id as string, v]));
+  // said before anything is written
+  const sold = variants.find((v) => v.id && v.stock !== v.was && current.has(v.id) && current.get(v.id)!.stock !== v.was);
+  if (sold) return stockChanged(sold.size);
+
   const updated = await db.from("products").update(row).eq("id", id).select("id");
   if (updated.error) return updated.error.code === "23505" ? slugTaken : { error: `Could not save: ${updated.error.message}` };
   if (!updated.data.length) return { error: "This product no longer exists." };
-  updateTag("shop");
 
-  const failed = (message: string) => ({ error: `The details were saved, but not all sizes: ${message}` });
+  // part of the save went through: the shop must show it, without reloading this form and losing the message
+  const partly = (result: ActionState) => {
+    revalidateTag("shop", "max");
+    return result;
+  };
+  const failed = (message: string) => partly({ error: `The details were saved, but not all sizes: ${message}` });
   // removed sizes go first, so their names are free to use again
   const kept = variants.flatMap((v) => (v.id ? [v.id] : []));
   let removal = db.from("product_variants").delete().eq("product_id", id);
@@ -55,18 +67,28 @@ export async function saveProduct(id: string | null, _: ActionState, form: FormD
   const removed = await removal;
   if (removed.error) return failed(removed.error.message);
 
+  // names can be passed along (M to L, L to XL), so renamed sizes step aside first
+  for (const v of variants) {
+    if (!v.id || !current.has(v.id) || current.get(v.id)!.size === v.size) continue;
+    const result = await db.from("product_variants").update({ size: `~${v.id}` }).eq("id", v.id).eq("product_id", id);
+    if (result.error) return failed(result.error.message);
+  }
   for (const [position, v] of variants.entries()) {
     if (!v.id) continue;
-    // stock is written only if the owner changed it, so a sale made meanwhile isn't undone
-    const change = { size: v.size, position, ...(v.stock !== v.was && { stock: v.stock }) };
-    const result = await db.from("product_variants").update(change).eq("id", v.id).eq("product_id", id);
+    const result = await db.from("product_variants").update({ size: v.size, position }).eq("id", v.id).eq("product_id", id);
     if (result.error) return failed(result.error.message);
+    // stock is written only if the owner changed it, and only if no sale has moved it since
+    if (v.stock === v.was || v.was === undefined) continue;
+    const stock = await db.from("product_variants").update({ stock: v.stock }).eq("id", v.id).eq("product_id", id).eq("stock", v.was).select("id");
+    if (stock.error) return failed(stock.error.message);
+    if (!stock.data.length) return partly(stockChanged(v.size));
   }
   const added = newVariants(id);
   if (added.length) {
     const result = await db.from("product_variants").insert(added);
     if (result.error) return failed(result.error.message);
   }
+  updateTag("shop");
   redirect(`/admin/products/${id}?saved=1`);
 }
 

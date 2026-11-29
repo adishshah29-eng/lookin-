@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { DEFAULT_SIZES, type SizeChart } from "@/lib/product";
 import { ActionForm, type ActionState } from "../../action-form";
@@ -25,6 +26,11 @@ type Size = { key: string; id?: string; size: string; stock: string; was?: numbe
 
 // blank stays blank; anything that isn't a number is sent as typed, so the server can refuse it
 const measure = (typed = "") => (typed.trim() === "" ? null : Number.isFinite(Number(typed)) ? Number(typed) : typed);
+
+/** Next keeps a page's state while another is shown: "Add product" must start blank every time. */
+export function NewProductForm(props: Omit<Props, "product" | "media">) {
+  return <ProductForm key={useRouter().bfcacheId} {...props} />;
+}
 
 export function ProductForm({ action, product, categories, defaultChart, media }: Props) {
   const next = useRef(0);

@@ -1,0 +1,167 @@
+// Stock, payments, limits, order numbers and who may read or change what: the real migrations on an in-memory Postgres.
+import assert from "node:assert/strict";
+import { before, beforeEach, describe, test } from "node:test";
+import { ADMIN, newDatabase } from "../support/database.mjs";
+
+const PRODUCT = "00000000-0000-0000-0000-000000000001";
+const HIDDEN = "00000000-0000-0000-0000-000000000002";
+const SIZE = "00000000-0000-0000-0000-00000000000a";
+const OTHER_SIZE = "00000000-0000-0000-0000-00000000000b";
+
+let db;
+const one = async (sql, args) => (await db.query(sql, args)).rows[0];
+const rows = async (sql, args) => (await db.query(sql, args)).rows;
+const as = async (role, uid = "") => db.exec(`reset role; set test.uid = '${uid}'; ${role ? `set role ${role};` : ""}`);
+
+before(async () => {
+  db = await newDatabase();
+  await db.exec(`
+    insert into products (id, slug, name, price) values ('${PRODUCT}', 'a', 'A', 100000);
+    insert into products (id, slug, name, price, is_active) values ('${HIDDEN}', 'b', 'Hidden', 100000, false);
+    insert into auth.users values ('${ADMIN}');
+  `);
+});
+beforeEach(async () => {
+  await as("");
+  await db.exec(`
+    delete from orders; delete from product_variants; delete from rate_hits; delete from admin_users;
+    insert into product_variants (id, product_id, size, stock) values ('${SIZE}', '${PRODUCT}', 'M', 3), ('${OTHER_SIZE}', '${PRODUCT}', 'L', 1);
+  `);
+});
+
+async function newOrder(method, lines = [[SIZE, 1]]) {
+  const { id } = await one(`insert into orders (customer_name, phone, address_line1, city, state, pincode, payment_method, subtotal, total)
+    values ('T', '9876543210', 'x', 'x', 'x', '380001', $1, 100000, 100000) returning id`, [method]);
+  for (const [variant, qty] of lines) {
+    await db.query(`insert into order_items (order_id, product_id, variant_id, product_name, size, unit_price, qty)
+      values ($1, $2, $3, 'A', 'M', 100000, $4)`, [id, PRODUCT, variant, qty]);
+  }
+  return id;
+}
+const confirm = async (id, pay = null) => (await one("select confirm_order($1, $2) as ok", [id, pay])).ok;
+const stock = async (variant = SIZE) => (await one("select stock from product_variants where id = $1", [variant])).stock;
+const order = (id) => one("select * from orders where id = $1", [id]);
+
+describe("confirming an order", () => {
+  test("an online payment counts once, even when callback and webhook both arrive", async () => {
+    const id = await newOrder("online", [[SIZE, 2]]);
+    assert.equal(await confirm(id, "pay_1"), true);
+    assert.equal(await confirm(id, "pay_1"), false);
+    assert.equal(await stock(), 1);
+    assert.deepEqual([(await order(id)).status, (await order(id)).payment_status], ["placed", "paid"]);
+  });
+  test("an online order is never confirmed without a payment, a cash order never with one", async () => {
+    await assert.rejects(confirm(await newOrder("online")), /payment id does not match/);
+    await assert.rejects(confirm(await newOrder("cod"), "pay_x"), /payment id does not match/);
+    assert.equal(await stock(), 3);
+  });
+  test("an unknown order is an error", async () => {
+    await assert.rejects(confirm("00000000-0000-0000-0000-00000000dead"), /not found/);
+  });
+  test("a cash order without enough stock is refused whole: nothing taken, nothing placed", async () => {
+    const id = await newOrder("cod", [[SIZE, 2], [OTHER_SIZE, 2]]);
+    await assert.rejects(confirm(id), /out_of_stock/);
+    assert.deepEqual([await stock(), await stock(OTHER_SIZE)], [3, 1]);
+    assert.deepEqual([(await order(id)).status, (await order(id)).needs_attention], ["pending_payment", null]);
+  });
+  test("the last piece goes to the first cash order only", async () => {
+    const first = await newOrder("cod", [[OTHER_SIZE, 1]]), second = await newOrder("cod", [[OTHER_SIZE, 1]]);
+    assert.equal(await confirm(first), true);
+    await assert.rejects(confirm(second), /out_of_stock/);
+    assert.equal(await stock(OTHER_SIZE), 0);
+  });
+  test("a paid order without enough stock is accepted but flagged, stock never negative", async () => {
+    const id = await newOrder("online", [[SIZE, 2], [OTHER_SIZE, 2]]);
+    assert.equal(await confirm(id, "pay_over"), true);
+    assert.equal((await order(id)).needs_attention, "oversold");
+    assert.deepEqual([await stock(), await stock(OTHER_SIZE)], [1, 1]);
+    const taken = await rows("select qty, stock_deducted from order_items where order_id = $1 order by variant_id", [id]);
+    assert.deepEqual(taken.map((t) => t.stock_deducted), [true, false]);
+  });
+  test("money for a cancelled order is flagged, stock untouched", async () => {
+    const id = await newOrder("online");
+    await db.query("update orders set status = 'cancelled' where id = $1", [id]);
+    assert.equal(await confirm(id, "pay_2"), false);
+    const o = await order(id);
+    assert.deepEqual([o.needs_attention, o.payment_status, o.status], ["paid_after_cancel", "paid", "cancelled"]);
+    assert.equal(await stock(), 3);
+  });
+  test("a deleted size is flagged rather than failing the payment", async () => {
+    const id = await newOrder("online");
+    await db.query("delete from product_variants where id = $1", [SIZE]);
+    assert.equal(await confirm(id, "pay_3"), true);
+    assert.equal((await order(id)).needs_attention, "oversold");
+  });
+});
+
+describe("data rules", () => {
+  test("order numbers count up from LI-", async () => {
+    const a = await order(await newOrder("cod")), b = await order(await newOrder("cod"));
+    assert.match(a.order_number, /^LI-\d+$/);
+    assert.equal(Number(b.order_number.slice(3)), Number(a.order_number.slice(3)) + 1);
+  });
+  test("the database refuses negative stock, wrong totals, bad phones and pincodes", async () => {
+    await assert.rejects(db.query("update product_variants set stock = -1 where id = $1", [SIZE]));
+    for (const [column, value] of [["total", 1], ["phone", "'123'"], ["pincode", "'000000'"], ["subtotal", 0]]) {
+      const id = await newOrder("cod");
+      await assert.rejects(db.exec(`update orders set ${column} = ${value} where id = '${id}'`), column);
+    }
+  });
+  test("a product in a past order cannot be deleted", async () => {
+    await newOrder("cod");
+    await assert.rejects(db.query("delete from products where id = $1", [PRODUCT]));
+  });
+  test("two sizes of one product cannot share a name", async () => {
+    await assert.rejects(db.query("insert into product_variants (product_id, size) values ($1, 'M')", [PRODUCT]));
+  });
+});
+
+describe("limits", () => {
+  const hit = async (key) => (await one("select hit_limit($1, 2, interval '1 hour') as over", [key])).over;
+  test("count up to the limit, then refuse; separate per key; old tries stop counting", async () => {
+    await as("service_role");
+    assert.deepEqual([await hit("a"), await hit("a"), await hit("a"), await hit("b")], [false, false, true, false]);
+    await as("");
+    await db.exec("update rate_hits set at = now() - interval '2 hours' where key = 'a'");
+    await as("service_role");
+    assert.equal(await hit("a"), false);
+  });
+});
+
+describe("who can do what", () => {
+  const privateTables = ["orders", "order_items", "private_settings", "admin_users", "rate_hits"];
+  test("a visitor sees active products only and nothing private", async () => {
+    const id = await newOrder("cod");
+    await as("anon");
+    assert.equal((await rows("select * from products")).length, 1);
+    assert.equal((await rows("select * from settings")).length, 1);
+    assert.equal((await rows("select * from product_variants")).length, 2);
+    for (const table of privateTables) await assert.rejects(db.query(`select * from ${table}`), /permission denied/, table);
+    for (const sql of [
+      "select is_admin()", "select hit_limit('x', 1, interval '1 hour')", `select confirm_order('${id}', 'x')`,
+      "update products set price = 1", "delete from product_variants", "insert into categories (name, slug) values ('x', 'x')",
+      "update settings set shop_name = 'x'", "select nextval('order_number_seq')",
+    ]) await assert.rejects(db.query(sql), /permission denied/, sql);
+  });
+  test("a signed-in user who is not an admin gets nothing extra", async () => {
+    await newOrder("cod");
+    await as("authenticated", ADMIN);
+    assert.equal((await rows("select * from orders")).length, 0);
+    assert.equal((await rows("update products set price = 1 returning id")).length, 0);
+    assert.equal((await rows("select * from private_settings")).length, 0);
+    await assert.rejects(db.query("insert into admin_users values (auth.uid())"), /permission denied/);
+    await assert.rejects(db.query("insert into products (slug, name, price) values ('z', 'z', 1)"));
+    await assert.rejects(db.query("insert into storage.objects (bucket_id) values ('product-images')"));
+  });
+  test("an admin sees orders, edits the shop and uploads photos", async () => {
+    await newOrder("cod");
+    await db.exec(`insert into admin_users values ('${ADMIN}')`);
+    await as("authenticated", ADMIN);
+    assert.equal((await rows("select * from orders")).length, 1);
+    assert.equal((await rows("select * from products")).length, 2);
+    assert.equal((await rows("update settings set shop_name = 'Look In' returning id")).length, 1);
+    await db.query("insert into storage.objects (bucket_id) values ('product-images')");
+    await assert.rejects(db.query("insert into storage.objects (bucket_id) values ('other-bucket')"));
+    await assert.rejects(db.query("select confirm_order('00000000-0000-0000-0000-00000000dead')"), /permission denied/);
+  });
+});

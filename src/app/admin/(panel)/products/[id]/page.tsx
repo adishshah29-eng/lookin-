@@ -31,8 +31,8 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
       <PageHead title={product.name} back={["/admin/products", "Products"]}
         badges={<span className={`badge ${product.is_active ? "success" : ""}`}>{product.is_active ? "Active" : "Draft"}</span>}
         sub={saved && <span role="status" className="ok">{saved === "new" ? "Saved. Now add photos." : "Saved."}</span>} />
-      {/* a new key after each save, so the form picks up the stored sizes */}
-      <ProductForm key={product.updated_at} action={saveProduct.bind(null, id)} product={product as EditableProduct} {...options}
+      {/* a new key after each save or sale, so the form picks up the stored sizes and stock */}
+      <ProductForm key={`${product.updated_at} ${(product as EditableProduct).product_variants.map((v) => v.stock).join()}`} action={saveProduct.bind(null, id)} product={product as EditableProduct} {...options}
         media={
           <Photos
             productId={id}

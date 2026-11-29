@@ -477,7 +477,7 @@ padding:4px clamp(16px,3.4vw,44px);scroll-padding-inline:16px}
 .buy{display:grid;justify-items:start;gap:10px;width:100%;margin-block:10px}
 .buy fieldset{border:0;width:100%;min-width:0}
 .size-head{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%}
-.buy legend{float:left;font-weight:600}
+.size-label{font-weight:600}
 .link{min-height:44px;color:var(--rose);font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .sizes{display:flex;flex-wrap:wrap;gap:8px;clear:both}
 .size{position:relative;cursor:pointer}

@@ -1,4 +1,4 @@
-// Checks what the admin's product form sends. No server imports, so product.check.ts can run it.
+// Checks what the admin's product form sends. No server imports, so the unit tests can run it.
 import { z } from "zod";
 
 export const DEFAULT_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];

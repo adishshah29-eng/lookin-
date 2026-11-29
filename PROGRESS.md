@@ -8,7 +8,7 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 ## M0 · Setup
 - [x] Next.js 16 app (TypeScript, Tailwind, App Router) in this folder; lint and build pass
 - [x] `.env.example` listing every environment variable
-- [x] Database schema, security rules (RLS), storage bucket and order function written; `npm run db:check` passes (also applied on Supabase)
+- [x] Database schema, security rules (RLS), storage bucket and order function written; `npm run test:db` passes (also applied on Supabase)
 - [x] Supabase project created (new separate account); keys in `.env.local` and accepted by Supabase
 - [x] Schema applied to Supabase with the CLI (2 migrations)
 - [x] Public sign-up switched off
@@ -96,13 +96,17 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [ ] Every open item in [ASK.md](ASK.md) answered
 - [ ] Supabase secret key replaced with a new one (it was shared in chat)
 - [ ] The 11 demo products hidden or replaced (web photos without confirmed permission, made-up prices, stock and fabrics)
-- [x] Limits that hold on Vercel: cash orders (4 pieces, 3 per visitor an hour, 25 a day in all), order lookups (15 a day per phone), checkout tries (stored in the database)
+- [x] Limits that hold on Vercel: cash orders (4 pieces, 3 per visitor an hour, 25 a day in all), wrong order lookups (15 a day per visitor and phone, 100 per phone), checkout and admin sign-in tries (stored in the database)
 - [x] Limits migration applied to the real Supabase and checked (2026-11-29)
 - [x] Daily keep-alive so the free Supabase project never pauses (`/api/keepalive`, `vercel.json` cron; runs once deployed)
 - [x] Admin laid out like the Shopify admin: top bar with search, sidebar, index tables, two-column order and product pages
 
 ## After v1
-- [ ] `tdd-build-break-fix` pass: tests, adversarial QA, security review, fixes
+- [x] `tdd-build-break-fix` pass (2026-11-29): `npm test` (unit, database and browser tests against local stand-ins), a security review and a reliability review, and fixes for what they found, each with a test that failed first
+- [x] Migration `20261129000100_cod_stock.sql` applied to the real Supabase and checked (2026-11-29): a cash order without enough stock is now refused
+- [ ] In the Razorpay dashboard, check that payments are captured automatically *(you)*
+- [ ] Fake cash orders: decide on phone verification, a bot check or accept-first ([ASK.md](ASK.md) A13)
+- [ ] Later, if wanted: a "check payment with Razorpay" button for orders stuck at "Payment pending"; clearing out old unpaid orders; a full Content-Security-Policy; order numbers that can't be guessed; running the tests automatically on GitHub
 - [ ] Domain (v1 launch or v2)
 
 ## Log
@@ -129,3 +133,4 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-29 | 11 demo products added to the live shop: details through the admin, photos by a one-off script. The admin's own photo upload is still untried on the real database. |
 | 2026-11-29 | Three loopholes closed (fake cash orders, weak limits, sleeping database) and the admin redesigned like Shopify's. Not yet committed. |
 | 2026-11-29 | Hero filled from the demo products; three AI-made pictures (ChatGPT, owner's request) in the ordering and fabric sections; photos fixed on the local site. |
+| 2026-11-29 | Tests added and a break-and-fix pass: ordering made safe against retries and races, kinder limits, payment flags, admin error handling and save conflicts. Not yet committed. |

@@ -1,4 +1,4 @@
-// What an order can do next, and how it is worded. No server imports, so orders.check.ts can run it.
+// What an order can do next, and how it is worded. No server imports, so the unit tests can run it.
 import { z } from "zod";
 import { rupees } from "./cart.ts";
 import { tidyPhone } from "./phone.ts";
@@ -15,6 +15,7 @@ export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
 export const ATTENTION_LABEL: Record<string, string> = {
   oversold: "Oversold: not enough stock for every item. Contact the customer or refund.",
   paid_after_cancel: "Paid after it was cancelled. Refund it in Razorpay, or contact the customer.",
+  duplicate_payment: "Paid twice: look up this order in Razorpay and refund the extra payment.",
 };
 
 /** The steps a customer sees, in order. */

@@ -55,3 +55,7 @@ docs/old-sutar/references/
 # demo product sheet and photos from the web, kept on this computer only
 /demo/
 /demo kurti images/
+
+# test run output
+/test-results/
+/playwright-report/

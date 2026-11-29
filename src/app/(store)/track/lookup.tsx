@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useSyncExternalStore } from "react";
 import { rupees } from "@/lib/cart";
 import { TIMELINE, when } from "@/lib/orders";
 import { Icon } from "../icons";
-import { lookupOrder, type CustomerOrder } from "./actions";
+import { lookupOrder, type CustomerOrder, type LookupState } from "./actions";
 
 /** Where checkout leaves the phone number, in this browser tab only, so the order can open by itself. */
 export const phoneKey = (orderNumber: string) => `lookin-order-${orderNumber}`;
@@ -19,8 +20,24 @@ const stored = (key: string) => {
 };
 const never = () => () => {};
 
-export function Lookup({ orderNumber = "", whatsapp }: { orderNumber?: string; whatsapp: string | null }) {
-  const [state, action, busy] = useActionState(lookupOrder, { error: "" });
+async function look(previous: LookupState, form: FormData): Promise<LookupState> {
+  try {
+    return await lookupOrder(previous, form);
+  } catch (e) {
+    unstable_rethrow(e);
+    return { error: "That did not go through. Check your connection and try again." };
+  }
+}
+
+type Props = { orderNumber?: string; whatsapp: string | null };
+
+/** Next keeps a page's state while another is shown: each new visit starts with an empty form. */
+export function Lookup(props: Props) {
+  return <Search key={useRouter().bfcacheId} {...props} />;
+}
+
+function Search({ orderNumber = "", whatsapp }: Props) {
+  const [state, action, busy] = useActionState(look, { error: "" });
   const phone = useSyncExternalStore(never, () => (orderNumber ? stored(phoneKey(orderNumber)) : ""), () => "");
   const asked = useRef("");
 

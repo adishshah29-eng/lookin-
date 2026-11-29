@@ -1,4 +1,4 @@
-// Checks what the admin's settings form sends. No server imports, so orders.check.ts can run it.
+// Checks what the admin's settings form sends. No server imports, so the unit tests can run it.
 import { z } from "zod";
 import { sizeChart } from "./product.ts";
 

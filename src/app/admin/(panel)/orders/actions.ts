@@ -48,6 +48,12 @@ export async function changeStatus(id: string, to: Status, _: ActionState, form:
   if (order.error) return failed(order.error.message);
   const from = order.data.status as Status;
   if (to === "cancelled" ? !canCancel(from) : !nextSteps(from).includes(to)) return CHANGED;
+  const payment: PaymentStatus = order.data.payment_status;
+  // cancelling decides about money and stock, so it must be about the order as the owner saw it
+  if (to === "cancelled" && form.get("seen") !== `${from} ${payment}`) {
+    refresh();
+    return { error: "This order was just changed. Check it again before cancelling." };
+  }
 
   let courier = {};
   if (to === "shipped") {
@@ -55,7 +61,9 @@ export async function changeStatus(id: string, to: Status, _: ActionState, form:
     if (!parsed.success) return { error: parsed.error.issues[0].message };
     courier = parsed.data;
   }
-  const result = await db.from("orders").update({ status: to, ...courier }).eq("id", id).eq("status", from).select("id");
+  let update = db.from("orders").update({ status: to, ...courier }).eq("id", id).eq("status", from);
+  if (to === "cancelled") update = update.eq("payment_status", payment);
+  const result = await update.select("id");
   if (result.error) return failed(result.error.message);
   if (!result.data.length) return CHANGED;
 
@@ -64,6 +72,19 @@ export async function changeStatus(id: string, to: Status, _: ActionState, form:
     updateTag("shop");
     if (!returned) return { error: "The order is cancelled, but not all stock went back. Check the stock on those products." };
   }
+  refresh();
+  return ok;
+}
+
+/** For a cancelled order whose stock is still out: not ticked at the time, or the return didn't finish. */
+export async function returnStock(id: string): Promise<ActionState> {
+  const db = await requireAdmin();
+  const order = await readOrder(db, id);
+  if (order.error) return failed(order.error.message);
+  if (order.data.status !== "cancelled") return CHANGED;
+  const returned = await restock(db, id);
+  updateTag("shop");
+  if (!returned) return { error: "Not all stock went back. Try again, or check the stock on those products." };
   refresh();
   return ok;
 }

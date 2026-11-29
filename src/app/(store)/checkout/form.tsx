@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { priceCart, rupees, STATES } from "@/lib/cart";
 import { Lines, Totals, type CartData } from "../cart/lines";
 import { clearCart, useCart, useInBrowser } from "../cart/store";
@@ -33,6 +33,23 @@ function loadRazorpay() {
 
 const CHECK_CONNECTION = "That did not go through. Check your connection and try again.";
 
+const ATTEMPT = "lookin-attempt";
+/**
+ * One id for one order as typed. Pressing the button again sends the same id, so the shop finds the order
+ * it already made. Kept for this tab, so it survives a reload.
+ */
+function attemptFor(order: string): string | undefined {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(ATTEMPT) ?? "null");
+    if (kept?.order === order) return kept.id;
+    const id = crypto.randomUUID();
+    sessionStorage.setItem(ATTEMPT, JSON.stringify({ order, id }));
+    return id;
+  } catch {
+    return undefined; // no storage, or an insecure address while testing: ordering still works
+  }
+}
+
 export function CheckoutForm({ data, online }: { data: CartData; online: boolean }) {
   const router = useRouter();
   const items = useCart();
@@ -48,9 +65,16 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
   const allowed = { online, cod: !cart.codBlock };
   const method = allowed[chosen] ? chosen : allowed.online ? "online" : allowed.cod ? "cod" : null;
 
+  // Next keeps this page's state while another is shown: don't come back to a finished order
+  useLayoutEffect(() => () => {
+    setOpening("");
+    setError("");
+  }, []);
+
   const done = (order: Placed) => {
     setError("");
     try {
+      sessionStorage.removeItem(ATTEMPT); // the next order is a new one
       sessionStorage.setItem(phoneKey(order.orderNumber), tidyPhone(phone.current));
     } catch {
       // the order page then asks for the number
@@ -97,7 +121,8 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
     startTransition(async () => {
       setError("");
       try {
-        const result = await placeOrder({ items, customer, paymentMethod: method, expectedTotal: cart.total });
+        const order = { items, customer, paymentMethod: method, expectedTotal: cart.total };
+        const result = await placeOrder({ ...order, attempt: attemptFor(JSON.stringify(order)) });
         if ("error" in result) setError(result.error);
         else if ("placed" in result) done(result.placed);
         else await pay(result.pay);

@@ -2,7 +2,7 @@
 
 import type { PaymentStatus, Status } from "@/lib/orders";
 import { lookupInput } from "@/lib/orders";
-import { rateLimit, serviceDb } from "@/lib/server";
+import { hashed, overLimit, rateLimit, serviceDb, visitorId } from "@/lib/server";
 import { photoSrc } from "@/lib/shop";
 
 /** Only what the customer may see: no internal notes, flags or payment ids. */
@@ -16,13 +16,23 @@ export type LookupState = { error: string; order?: CustomerOrder };
 
 const NOT_FOUND = { error: "No order matches that order number and mobile number." };
 
+const TOO_MANY = { error: "Too many tries. Please try again later, or message the shop." };
+// wrong guesses for one phone number in a day: from one visitor, and from everyone together
+const MISSES_PER_VISITOR = 15;
+const MISSES_PER_PHONE = 100;
+
 /** Both must match, so nobody can look up orders by guessing numbers. */
 export async function lookupOrder(_: LookupState, form: FormData): Promise<LookupState> {
   if (await rateLimit("lookup", 20)) return { error: "Too many tries. Please wait a few minutes." };
   const parsed = lookupInput.safeParse({ number: form.get("number"), phone: form.get("phone") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  // someone who knows a customer's number could otherwise try order numbers until one matches
-  if (await rateLimit("lookup-phone", 15, 1440, parsed.data.phone)) return { error: "Too many tries. Please wait a few minutes." };
+  // someone who knows a customer's number could otherwise try order numbers until one matches.
+  // Only wrong guesses count, mostly against whoever makes them, so a stranger can't lock a customer out.
+  const phone = hashed(parsed.data.phone);
+  const mine = hashed(`${await visitorId()}:${phone}`);
+  if ((await overLimit("lookup-miss", MISSES_PER_VISITOR, 1440, mine)) || (await overLimit("lookup-miss-phone", MISSES_PER_PHONE, 1440, phone))) {
+    return TOO_MANY;
+  }
 
   const { data: o, error } = await serviceDb()
     .from("orders")
@@ -31,7 +41,11 @@ export async function lookupOrder(_: LookupState, form: FormData): Promise<Looku
     .eq("phone", parsed.data.phone)
     .maybeSingle();
   if (error) return { error: "Something went wrong on our side. Please try again in a minute." };
-  if (!o) return NOT_FOUND;
+  if (!o) {
+    await rateLimit("lookup-miss", MISSES_PER_VISITOR, 1440, { who: mine });
+    await rateLimit("lookup-miss-phone", MISSES_PER_PHONE, 1440, { who: phone });
+    return NOT_FOUND;
+  }
 
   return {
     error: "",

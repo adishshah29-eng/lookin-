@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { addItem, OPEN_CART } from "../../cart/store";
 import { Icon } from "../../icons";
 
@@ -21,6 +21,7 @@ export function Sizes({ sizes, canOrder, lowStock, whatsapp, message, children }
   const [size, setSize] = useState("");
   const [notice, setNotice] = useState("");
   const guide = useRef<HTMLDialogElement>(null);
+  const label = useId();
   const picked = sizes.find((s) => s.size === size);
   const left = picked?.stock ?? 0;
   const none = sizes.every((s) => s.stock === 0);
@@ -28,9 +29,9 @@ export function Sizes({ sizes, canOrder, lowStock, whatsapp, message, children }
 
   return (
     <div className="buy">
-      <fieldset>
+      <fieldset aria-labelledby={label}>
         <div className="size-head">
-          <legend>Size</legend>
+          <span id={label} className="size-label">Size</span>
           <button type="button" className="link" onClick={() => guide.current?.showModal()}>Size guide</button>
         </div>
         <div className="sizes">

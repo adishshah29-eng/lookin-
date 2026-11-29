@@ -1,4 +1,5 @@
-// What the shop pages work out from the products. No server imports, so catalogue.check.ts can run it.
+// What the shop pages work out from the products. No server imports, so the unit tests can run it.
+import { tidyPhone } from "./phone.ts";
 import { DEFAULT_SIZES, type SizeChart } from "./product.ts";
 
 export type Product = {
@@ -62,7 +63,7 @@ export function shopHref(filters: Filters) {
 
 /** A WhatsApp chat link, or null until the shop has a number. Ten digits are taken as Indian. */
 export function whatsappLink(number: string, message?: string) {
-  const digits = number.replace(/\D/g, "");
+  const digits = tidyPhone(number).replace(/\D/g, "");
   if (!digits) return null;
   return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 }
