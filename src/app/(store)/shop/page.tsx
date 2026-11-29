@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { facets, filterProducts, shopHref, SORTS, type Filters } from "@/lib/catalogue";
 import { getShop, photoSrc } from "@/lib/shop";
 import { ProductCard, Rule, Soon } from "../parts";
+import { Menu } from "./menu";
 
 /** A shared category link previews with that category's name and its first photo. */
 export async function generateMetadata({ searchParams }: PageProps<"/shop">): Promise<Metadata> {
@@ -42,26 +43,23 @@ export default function Shop({ searchParams }: PageProps<"/shop">) {
 
 type Option = { value: string; text: string; dot?: string | null };
 
-/** One row of filter chips. Tapping the chosen chip takes it off again. */
-function Row({ title, name, options, filters }: { title: string; name: keyof Filters; options: Option[]; filters: Filters }) {
-  if (!options.length) return null;
-  return (
-    <div className="filter" role="group" aria-label={title}>
-      <span className="filter-title" aria-hidden="true">{title}</span>
-      <div className="chips">
-        {options.map((o) => {
-          const chosen = (filters[name] ?? (name === "sort" ? "new" : "")).toLowerCase() === o.value.toLowerCase();
-          return (
-            <Link key={o.value} href={shopHref({ ...filters, [name]: chosen ? "" : o.value })} scroll={false}
-              className="chip" aria-current={chosen ? "true" : undefined}>
-              {o.dot && <i style={{ background: o.dot }} />}
-              {o.text}
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
+const isChosen = (filters: Filters, name: keyof Filters, value: string) =>
+  (filters[name] ?? (name === "sort" ? "new" : "")).toLowerCase() === value.toLowerCase();
+
+const Dot = ({ hex }: { hex?: string | null }) => (hex ? <i style={{ background: hex }} /> : null);
+
+/** One filter's choices. Tapping the chosen one takes it off again. */
+function Choices({ name, options, filters }: { name: keyof Filters; options: Option[]; filters: Filters }) {
+  return options.map((o) => {
+    const chosen = isChosen(filters, name, o.value);
+    return (
+      <Link key={o.value} href={shopHref({ ...filters, [name]: chosen ? "" : o.value })} scroll={false}
+        className="chip" aria-current={chosen ? "true" : undefined}>
+        <Dot hex={o.dot} />
+        {o.text}
+      </Link>
+    );
+  });
 }
 
 async function Results({ searchParams }: { searchParams: PageProps<"/shop">["searchParams"] }) {
@@ -76,17 +74,35 @@ async function Results({ searchParams }: { searchParams: PageProps<"/shop">["sea
   const { sizes, colours } = facets(products);
   const filtered = Boolean(filters.category || filters.size || filters.colour);
 
+  const size = sizes.find((s) => isChosen(filters, "size", s));
+  const colour = colours.find((c) => isChosen(filters, "colour", c.name));
+  const sort = SORTS.find(([value]) => isChosen(filters, "sort", value)) ?? SORTS[0];
+
   return (
     <>
-      <div className="filters">
-        <Row title="Category" name="category" filters={filters} options={categories.map((c) => ({ value: c.slug, text: c.name }))} />
-        <Row title="Size" name="size" filters={filters} options={sizes.map((s) => ({ value: s, text: s }))} />
-        <Row title="Colour" name="colour" filters={filters} options={colours.map((c) => ({ value: c.name, text: c.name, dot: c.hex }))} />
-        <Row title="Sort" name="sort" filters={filters} options={SORTS.map(([value, text]) => ({ value, text }))} />
+      <div className="filter-cats" role="group" aria-label="Category">
+        <Link href={shopHref({ ...filters, category: "" })} scroll={false} className="chip"
+          aria-current={filters.category ? undefined : "true"}>All</Link>
+        <Choices name="category" filters={filters} options={categories.map((c) => ({ value: c.slug, text: c.name }))} />
       </div>
-      <div className="count">
-        <p role="status">{shown.length} {shown.length === 1 ? "kurti" : "kurtis"}</p>
-        {filtered && <Link href={shopHref({ sort: filters.sort })} scroll={false}>Clear filters</Link>}
+      <div className="refine">
+        <p className="count" role="status">{shown.length} {shown.length === 1 ? "kurti" : "kurtis"}</p>
+        {filtered && <Link className="clear" href={shopHref({ sort: filters.sort })} scroll={false}>Clear filters</Link>}
+        <div className="menus">
+          {sizes.length > 0 && (
+            <Menu label="Size" value={size} chosen={Boolean(size)} layout="sizes">
+              <Choices name="size" filters={filters} options={sizes.map((s) => ({ value: s, text: s }))} />
+            </Menu>
+          )}
+          {colours.length > 0 && (
+            <Menu label="Colour" value={colour && <><Dot hex={colour.hex} />{colour.name}</>} chosen={Boolean(colour)} layout="pairs">
+              <Choices name="colour" filters={filters} options={colours.map((c) => ({ value: c.name, text: c.name, dot: c.hex }))} />
+            </Menu>
+          )}
+          <Menu label="Sort" value={sort[1]} chosen={sort[0] !== "new"} layout="list">
+            <Choices name="sort" filters={filters} options={SORTS.map(([value, text]) => ({ value, text }))} />
+          </Menu>
+        </div>
       </div>
       {shown.length ? (
         <div className="cards">

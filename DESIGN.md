@@ -41,6 +41,7 @@ Montserrat for everything else.
 - Category cards: silk ground with a fine gold frame, one fine garment drawing, name, three petals.
 - Product cards: the photo is the card; name, price and colour centred under it.
 - Filters and sizes are pill chips; the chosen one is filled deep rose; a sold-out size is struck through.
+- Shop filters: a row of category pills ("All" first), then one ruled bar with the count, "Clear filters" and three pill drop-downs (Size, Colour with swatches, Sort), one open at a time. A drop-down with a choice is tinted blush and names it. On a phone the categories slide sideways and each drop-down panel spans the bar.
 - The cart opens in a drawer from the right; payment choices are two bordered rows, the chosen one blush.
 - Icons are line drawings in `src/app/(store)/icons.tsx`.
 

@@ -236,12 +236,12 @@ background:var(--blush);border-radius:var(--radius);padding-block:8px}
 /* questions */
 .faq{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(24px,5vw,80px);align-items:start}
 .faq h2{margin-bottom:24px}
-details{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
-summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;cursor:pointer;list-style:none;font-weight:600}
-summary::-webkit-details-marker{display:none}
-summary .icon{color:var(--rose);transition:rotate .25s}
-details[open] summary .icon{rotate:45deg}
-details p{padding:0 22px 20px;color:var(--mid)}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;cursor:pointer;list-style:none;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .icon{color:var(--rose);transition:rotate .25s}
+.faq details[open] summary .icon{rotate:45deg}
+.faq details p{padding:0 22px 20px;color:var(--mid)}
 @media(max-width:820px){.faq{grid-template-columns:1fr}}
 
 .follow{padding-bottom:var(--space)}
@@ -355,18 +355,56 @@ background:var(--rose);color:var(--ivory);font:600 10px/1 var(--font-body),sans-
 .note{color:var(--mid);text-align:center}
 .more{margin-top:32px}
 
-.filters{display:grid;gap:10px;padding-block:6px 18px;border-bottom:1px solid var(--line)}
-.filter{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px}
-.filter-title{font-size:13px;font-weight:600}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px;scrollbar-width:thin}
-.chip{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 16px;
-border:1px solid var(--line);border-radius:99px;background:var(--paper);font-size:13px;transition:border-color .2s,background .2s}
+/* shop filters: categories as a row of pills, then one bar with the count and three drop-downs */
+.filter-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:20px}
+.chip{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 18px;
+border:1px solid var(--line);border-radius:99px;background:var(--paper);font-size:13px;white-space:nowrap;transition:border-color .2s,background .2s}
 .chip:hover{border-color:var(--rose)}
 .chip[aria-current]{background:var(--rose);border-color:var(--rose);color:var(--ivory)}
-.chip i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.8);box-shadow:0 0 0 1px var(--line)}
-.count{display:flex;justify-content:space-between;align-items:center;min-height:56px;margin-bottom:8px;font-size:13px;color:var(--mid)}
-.count a{display:inline-flex;align-items:center;min-height:44px;color:var(--rose);text-decoration:underline;text-underline-offset:4px}
-@media(max-width:600px){.filter{grid-template-columns:1fr;gap:0}}
+.chip i,.menu summary i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgba(59,26,31,.22)}
+.chip[aria-current] i{box-shadow:0 0 0 2px var(--ivory)}
+.refine{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;min-height:68px;padding-block:11px;
+margin-bottom:24px;border-block:1px solid var(--line)}
+.count{font-size:13px;color:var(--mid);font-variant-numeric:tabular-nums}
+.clear{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--rose);text-decoration:underline;text-underline-offset:4px}
+.menus{display:flex;gap:8px;margin-left:auto}
+.menu{position:relative}
+.menu summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;list-style:none;border:1px solid var(--line);
+border-radius:99px;background:var(--paper);font-size:13px;white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"";flex:none;width:6px;height:6px;margin-left:2px;border:solid var(--rose);border-width:0 1.5px 1.5px 0;
+rotate:45deg;translate:0 -2px;transition:rotate .2s,translate .2s}
+.menu[open] summary::after{rotate:225deg;translate:0 1px}
+.menu summary b{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;font-weight:600;color:var(--rose)}
+.menu summary:hover,.menu[open] summary,.menu summary[data-chosen]{border-color:var(--rose)}
+.menu summary[data-chosen]{background:var(--blush)}
+.menu-panel{position:absolute;z-index:15;top:calc(100% + 8px);right:0;display:grid;gap:6px;width:max-content;padding:14px;
+background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 20px 40px -20px rgba(110,40,50,.4)}
+.menu[open] .menu-panel{animation:drop .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes drop{from{translate:0 -6px;opacity:.4}}
+.menu-panel[data-layout=sizes]{grid-template-columns:repeat(4,60px)}
+.menu-panel[data-layout=sizes] .chip{padding:0 6px}
+.menu-panel[data-layout=pairs]{grid-template-columns:repeat(2,minmax(150px,1fr))}
+.menu-panel[data-layout=list]{min-width:210px}
+.menu-panel:not([data-layout=sizes]) .chip{justify-content:flex-start;padding:0 14px;border-color:transparent;border-radius:10px;background:transparent}
+.menu-panel:not([data-layout=sizes]) .chip:hover{background:var(--blush)}
+.menu-panel:not([data-layout=sizes]) .chip[aria-current]{background:var(--rose)}
+@media(max-width:600px){
+/* the categories slide sideways, edge to edge, without a scrollbar */
+.filter-cats{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * clamp(16px,3.4vw,44px)) 12px;
+padding:4px clamp(16px,3.4vw,44px);scroll-padding-inline:16px}
+.menus{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.menu{position:static}
+.menu summary{justify-content:center;gap:6px;padding:0 10px}
+.menu summary[data-chosen] > span{display:none}
+.menu summary:not([data-chosen]) b{display:none}
+.menu summary b{white-space:nowrap;text-overflow:ellipsis}
+/* every panel spans the bar, so none can run off the screen */
+.menu-panel{left:0;width:auto;top:calc(100% + 4px)}
+.menu-panel[data-layout=sizes]{grid-template-columns:repeat(4,1fr)}
+.menu-panel[data-layout=pairs]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.menu-panel[data-layout=pairs] .chip{min-width:0;padding:0 10px}
+}
 
 .back{display:inline-flex;align-items:center;min-height:44px;margin-block:12px;font-size:13px;color:var(--mid)}
 .back:hover{color:var(--rose)}
