@@ -20,13 +20,20 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 
 ## M1 · Design system + home
 - [x] ~~Sutar design replicated first~~ (replaced by the new design below)
-- [x] New design chosen: style of the Astral Threads template, our own code and text (SPEC.md §4)
-- [x] Home page rebuilt: hero collage, category strip, categories, new arrivals, ordering, fabric guide, featured piece, services, questions, "see it first", footer
-- [x] Every photo is a labelled placeholder (AI stand-ins no longer used)
+- [x] ~~Astral Threads style~~ (replaced by the theme board below)
+- [x] Theme board applied: colours, fonts, lotus artwork, category cards, services bar, footer (DESIGN.md)
+- [x] Approved home page polish: kurtis first, unbuilt promises removed, new category and product cards, coming-soon block, petal motion, share picture, skip link
+- [x] Hero rebuilt to the reference collage; checked on desktop, tablet and phone on 2026-11-29
+- [x] Hero given 3D depth: layered flowers and petals, mouse and scroll movement (tested in headless Chrome, 2026-11-29)
+- [x] Hero cards changed to the five-column layout; sizes match the given image (2026-11-29)
+- [x] Headline, line and button restored above the cards, as in the given screenshots (2026-11-29)
+- [ ] Seven real hero photos (the live page shows labelled placeholders until then) *(you / client)*
+- [x] Home page rebuilt: hero, category strip, categories, new arrivals, ordering, fabric guide, featured piece, services, questions, "see it first", footer
+- [x] Every product photo is a labelled placeholder (AI stand-ins no longer used)
 - [x] Announcement bar, categories, new arrivals, services, exchange text and footer read from the database
 - [x] Home page checked at 1440px and phone width; lint and build pass
 - [ ] Your approval of the new home page, then the client's
-- [ ] Reference photos (`public/images/ref`) in the hero, categories and sample cards, development only; other photo boxes still empty
+- [x] Reference photos (`public/images/ref`) on sample cards only, development only; other photo boxes still empty
 - [ ] Real Look In photos replace the reference photos and placeholders *(before launch)*
 - [ ] Choose which 3 categories show on the home page (now Anarkali, Straight, A-line; `show_on_home`)
 - [ ] WhatsApp / Instagram buttons appear *(need the real number and link, ASK.md A8)*
@@ -92,3 +99,5 @@ Checked on 2026-11-29 in the browser against a local stand-in for Supabase runni
 | 2026-11-28 | Sutar design replaced: new home page in the Astral Threads style, with photo placeholders. |
 | 2026-11-28 | New site made the main one; old Sutar code and unused AI images removed, older documents kept in `docs/old-sutar`. |
 | 2026-11-29 | Admin built: login, products, sizes and stock, photos, categories. Not yet committed. |
+| 2026-11-29 | Home page redesigned to the client's theme board and hero artwork. |
+| 2026-11-29 | Home page polish (approved tasks, empty photo boxes left as they were) and photo-collage hero. |

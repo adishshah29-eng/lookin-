@@ -50,13 +50,11 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 
 ## 4. Design direction
 
-**Base** (chosen 2026-11-28, replaces the earlier Sutar design; the client has not seen it yet): the style of the [Astral Threads](https://astral-threads.webflow.io/) Webflow template by Nova. Light grey background, near-navy ink, rounded cards and buttons, pale mint photo tiles, Plus Jakarta Sans headings with Inter text. Tokens are at the top of `src/app/home.css`.
-
-That template is a paid product. We use only its general style: our own code, text and photos, none of its files. For an exact copy, buy it and check that its licence allows use outside Webflow.
+**Base** (2026-11-29, replaces the Astral Threads style): the theme board in [docs/brand](docs/brand/theme-board.webp). Ivory and champagne grounds, deep rose headings and pill buttons, a lotus-and-silk hero, Playfair Display headings with Montserrat text. Details are in [DESIGN.md](DESIGN.md); tokens are at the top of `src/app/home.css`. The client has not approved the built page yet.
 
 **Must have:**
 1. **Product photos stay in full colour.** The page around them stays quiet so the kurti colours stand out.
-2. **No stand-in or AI photos.** Until real photos arrive, show labelled placeholder tiles. Each label says which photo belongs there.
+2. **No stand-in or AI photos of products or people.** Until real photos arrive, show labelled placeholder tiles. Each label says which photo belongs there. (The lotus artwork supplied with the theme board is decoration.)
 3. No invented reviews, discounts, journal posts or community claims.
 4. No wishlist, account, search or newsletter form. Instagram and WhatsApp buttons instead.
 5. Build for phones first. Most traffic will come from Instagram on mobile.
@@ -98,18 +96,17 @@ That template is a paid product. We use only its general style: our own code, te
 ## 6. Storefront features
 
 ### 6.1 Home
-1. Announcement bar (text from settings) and menu
-2. Hero: headline, "Shop new arrivals", collage of 7 photo tiles
-3. Scrolling strip of category names, with a pause control
-4. Categories (up to 3 chosen in settings)
-5. New arrivals: the 8 newest active products
-6. Ordering ("Packed by our own hands" and three steps)
-7. Fabric guide (general facts about fabrics, no sourcing claims)
-8. Featured piece: the newest product
-9. Services (titles from settings)
-10. Questions (the exchange answer comes from settings)
-11. "See it first": WhatsApp and Instagram buttons once filled in
-12. Footer
+1. Menu (an announcement bar shows only when its text says something the services bar doesn't)
+2. Hero: headline, "Shop new arrivals", then seven photo cards in five columns, on the lotus artwork
+3. New arrivals: the 8 newest active products, or a "coming soon" block
+4. Categories: cards for up to 3, chosen at `/admin/categories`
+5. Ordering ("Packed by our own hands")
+6. Fabric guide (general facts about fabrics, no sourcing claims)
+7. Featured piece: the newest product, once there are 5 or more
+8. Services (from settings; tracking and WhatsApp lines hide until they work)
+9. Questions (the exchange answer shows once the placeholder text is replaced)
+10. "See it first": WhatsApp and Instagram buttons once filled in
+11. Footer
 
 Sections 2, 6 and 7 have their text in the code, not in admin settings. `public/images/ref` holds reference photos shown only in development. Documents from the earlier design are in `docs/old-sutar`.
 

@@ -1,0 +1,59 @@
+---
+name: Look In
+colors:
+  ivory: "#fff2e5"
+  paper: "#fff9f2"
+  champagne: "#eed2b8"
+  blush: "#fbded8"
+  dusty-rose: "#d98791"
+  deep-rose: "#a52d45"
+  deep-rose-hover: "#862337"
+  sage: "#92927a"
+  gold: "#c99a4d"
+  ink: "#3b1a1f"
+  muted: "#6e4c4e"
+typography:
+  headings: "Playfair Display"
+  body: "Montserrat"
+rounded:
+  card: "14px"
+  button: "99px"
+---
+
+# Look In design
+
+Source: the theme board, [docs/brand/theme-board.webp](docs/brand/theme-board.webp) (given 2026-11-29).
+Mood: elegant, feminine, timeless, festive. Tokens live at the top of `src/app/home.css`.
+The admin (`/admin`) keeps its own plain colours and only shares the two typefaces.
+
+## Colour
+- Ivory is the page; champagne and blush own whole sections (strip, featured piece, services, footer).
+- Deep rose is for headings, buttons and highlights. Body text is ink, secondary text muted.
+- Gold and dusty rose are decoration only: too light for text.
+
+## Type
+Playfair Display for headings, the wordmark and the tagline "Timeless Elegance. Always You."
+Montserrat for everything else.
+
+## Components
+- Buttons are pills: filled deep rose, or outlined.
+- Section titles are centred with a thin gold rule and a rose diamond under them. No labels above headings.
+- Category cards: silk ground with a fine gold frame, one fine garment drawing, name, three petals.
+- Product cards: the photo is the card; name, price and colour centred under it.
+- Icons are line drawings in `src/app/icons.tsx`.
+
+## Imagery
+- Hero: headline, one line and a button, centred, then seven cards in five equal columns, bottoms aligned: two stacked, one at 90% height, one at 76%, one at 90%, two stacked (layout the user gave on 2026-11-29, up to 1344px wide and 470px tall). Plain silk (`silk.webp`) with lotus and petals in layers; the large flower stands behind the cards. A phone shows the three middle columns.
+- Hero sample pictures (`public/images/ref/`) show in development only; otherwise each card is a labelled placeholder.
+- Flowers, leaf and petals (`flower-*`, `leaf-right`, `petal-*.webp`) are cut from the supplied artwork, `docs/brand/hero-lotus.webp`; petals have light and shade baked in.
+- Kurti photos stay in full colour. Until real ones exist, tiles are labelled placeholders.
+
+## Motion
+Depth in the hero, back to front: soft pale petals, the photos on deep shadows, crisp flowers and petals, large out-of-focus petals.
+- Petals tumble into place as the page opens.
+- With a mouse, each layer moves by its own amount and the photos tip very slightly (`src/app/depth.tsx`).
+- While scrolling, near layers pass faster than far ones, where the browser supports it.
+- All of it is off when the visitor asks for reduced motion.
+
+## Not used from the board or the hero reference
+Search, account, wishlist and bag icons (not working features), a Categories drop-down, and "Free shipping above ₹999" until the client confirms it.
