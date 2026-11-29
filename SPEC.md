@@ -54,7 +54,7 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 
 **Must have:**
 1. **Product photos stay in full colour.** The page around them stays quiet so the kurti colours stand out.
-2. **No stand-in or AI photos of products or people.** Until real photos arrive, show labelled placeholder tiles. Each label says which photo belongs there. (The lotus artwork supplied with the theme board is decoration.)
+2. **No stand-in or AI photos of products or people at launch.** Until real photos arrive, show labelled placeholder tiles. Each label says which photo belongs there. (The lotus artwork supplied with the theme board is decoration.) For the demo, at the owner's request (2026-11-29), the hero shows the demo products' photos, and the packing, folded fabrics and print pictures are AI-made; all are replaced before launch.
 3. No invented reviews, discounts, journal posts or community claims.
 4. No wishlist, account, search or newsletter form. Instagram and WhatsApp buttons instead.
 5. Build for phones first. Most traffic will come from Instagram on mobile.

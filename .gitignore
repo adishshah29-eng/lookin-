@@ -51,3 +51,7 @@ supabase/.temp/
 
 # older reference photos, kept on this computer only
 docs/old-sutar/references/
+
+# demo product sheet and photos from the web, kept on this computer only
+/demo/
+/demo kurti images/

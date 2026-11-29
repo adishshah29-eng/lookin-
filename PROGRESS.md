@@ -27,14 +27,14 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 - [x] Hero given 3D depth: layered flowers and petals, mouse and scroll movement (tested in headless Chrome, 2026-11-29)
 - [x] Hero cards changed to the five-column layout; sizes match the given image (2026-11-29)
 - [x] Headline, line and button restored above the cards, as in the given screenshots (2026-11-29)
-- [ ] Seven real hero photos (the live page shows labelled placeholders until then) *(you / client)*
+- [ ] Seven real hero photos *(you / client)*. Until then the cards show the demo products' photos, and a labelled placeholder if that product is hidden
 - [x] Home page rebuilt: hero, category strip, categories, new arrivals, ordering, fabric guide, featured piece, services, questions, "see it first", footer
 - [x] Every product photo is a labelled placeholder (AI stand-ins no longer used)
 - [x] Announcement bar, categories, new arrivals, services, exchange text and footer read from the database
 - [x] Home page checked at 1440px and phone width; lint and build pass
 - [ ] Your approval of the new home page, then the client's
 - [x] Reference photos (`public/images/ref`) on sample cards only, development only; other photo boxes still empty
-- [ ] Real Look In photos replace the reference photos and placeholders *(before launch)*
+- [ ] Real Look In photos replace the reference photos, demo photos, placeholders and the three AI-made pictures (packing, folded fabrics, print close-up) *(before launch)*
 - [ ] Choose which 3 categories show on the home page (now Anarkali, Straight, A-line; `show_on_home`)
 - [ ] WhatsApp / Instagram buttons appear *(need the real number and link, ASK.md A8)*
 - [x] Nav and footer shared across pages, with real links (done with M3)
@@ -90,10 +90,12 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [ ] Policy wording confirmed and the exchange policy filled in under Settings *(client, ASK.md A4, A11, A12)*
 - [x] About and Contact pages (About is short until the client sends the story)
 - [x] SEO, Open Graph, sitemap, robots, product structured data
-- [ ] Lighthouse mobile score of 85+ on the home and product pages ([SPEC.md §11](SPEC.md))
+- [x] Lighthouse mobile score of 85+ ([SPEC.md §11](SPEC.md)), median of 3 runs on 2026-11-29: live home 91; product page 93 and home 85 on this computer with test products
+- [ ] Lighthouse again on the live site once real photos are in
 - [ ] [SPEC.md §13](SPEC.md) launch checklist complete
 - [ ] Every open item in [ASK.md](ASK.md) answered
 - [ ] Supabase secret key replaced with a new one (it was shared in chat)
+- [ ] The 11 demo products hidden or replaced (web photos without confirmed permission, made-up prices, stock and fabrics)
 
 ## After v1
 - [ ] `tdd-build-break-fix` pass: tests, adversarial QA, security review, fixes
@@ -118,4 +120,7 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-29 | M3 built: shop page with filters, product pages, size guide, shared header and footer. |
 | 2026-11-29 | M4 built: cart, checkout, cash on delivery, Razorpay and webhook, owner email. Off until switched on. |
 | 2026-11-29 | M5 built: admin dashboard, orders and settings, order page and `/track`. |
-| 2026-11-29 | M6 pages built: policies, About, Contact, sitemap, robots, product structured data. Not yet committed. |
+| 2026-11-29 | M6 pages built: policies, About, Contact, sitemap, robots, product structured data. |
+| 2026-11-29 | Lighthouse measured; all results at or above the 85 target. |
+| 2026-11-29 | 11 demo products added to the live shop: details through the admin, photos by a one-off script. The admin's own photo upload is still untried on the real database. |
+| 2026-11-29 | Hero filled from the demo products; three AI-made pictures (ChatGPT, owner's request) in the ordering and fabric sections; photos fixed on the local site. |

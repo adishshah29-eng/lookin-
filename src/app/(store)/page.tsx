@@ -7,7 +7,7 @@ import { ordersOpen } from "@/lib/server";
 import { getShop, rupees } from "@/lib/shop";
 import { Depth } from "./depth";
 import { CategoryIcon, Icon, serviceIcon } from "./icons";
-import { Petal, Photo, ProductCard, Rule, Soon } from "./parts";
+import { Petal, Photo, photoLabel, ProductCard, Rule, Soon } from "./parts";
 
 // General facts about common kurti fabrics, not a statement of what the shop stocks.
 const FABRICS = [
@@ -17,16 +17,26 @@ const FABRICS = [
   ["Georgette", "Light and flowing"],
 ];
 
-// The hero's five columns of cards, left to right; each label is the photo that belongs in that card.
-// shortcut: these pictures are not Look In's kurtis and have no confirmed permission, so development only.
+// The hero's five columns of cards, left to right. Each card: the photo that belongs in it, a reference
+// picture, the product whose first photo fills it, and which part of that photo to keep in view.
+// shortcut: demo products picked by web address; a card falls back when its kurti is hidden or gone.
+// Replace with the client's seven hero photos.
+// shortcut: the reference pictures are not Look In's kurtis and have no confirmed permission, so development only.
 const dev = (file: string) => (process.env.NODE_ENV === "development" ? `/images/ref/${file}.webp` : undefined);
-const HERO_COLUMNS = [
-  [["Kurta, waist up", dev("hero-maroon")], ["Fabric close-up", dev("hero-maroon-fabric")]],
-  [["Festive kurta, full length", dev("festive-navy")]],
-  [["Everyday kurta, full length", dev("hero-floral")]],
-  [["Kurta set, full length", dev("mustard")]],
-  [["Kurta, side view", dev("hero-green")], ["Neckline close-up", dev("hero-cream-fabric")]],
-] as const;
+type Card = [label: string, reference: string | undefined, slug: string, position?: string];
+const HERO_COLUMNS: Card[][] = [
+  [
+    ["Kurta, waist up", dev("hero-maroon"), "blush-pink-embroidered-v-neck-kurta"],
+    ["Fabric close-up", dev("hero-maroon-fabric"), "black-printed-kurta-with-dupatta", "50% 55%"],
+  ],
+  [["Festive kurta, full length", dev("festive-navy"), "olive-green-peplum-sharara-set"]],
+  [["Everyday kurta, full length", dev("hero-floral"), "rani-pink-printed-short-kurta"]],
+  [["Kurta set, full length", dev("mustard"), "powder-blue-asymmetric-sharara-set"]],
+  [
+    ["Kurta, side view", dev("hero-green"), "maroon-embroidered-kurta-set-with-dupatta"],
+    ["Neckline close-up", dev("hero-cream-fabric"), "sky-blue-embroidered-v-neck-kurta", "50% 100%"],
+  ],
+];
 
 const Bloom = ({ file, width, height, className }: { file: string; width: number; height: number; className: string }) => (
   <Image src={`/images/${file}.webp`} alt="" width={width} height={height} className={className} loading="eager" />
@@ -76,8 +86,14 @@ export default async function Home() {
           <div className="collage">
             {HERO_COLUMNS.map((column) => (
               <div className="col" key={column[0][0]}>
-                {column.map(([label, path]) =>
-                  <Photo key={label} path={path} label={label} sizes="(max-width: 700px) 33vw, 20vw" eager />)}
+                {column.map(([label, reference, slug, position]) => {
+                  const kurti = products.find((p) => p.slug === slug);
+                  const shot = kurti?.product_images[0];
+                  return (
+                    <Photo key={label} path={shot?.storage_path ?? reference} label={shot ? photoLabel(kurti, shot.alt) : label}
+                      position={shot && position} sizes="(max-width: 700px) 33vw, 20vw" eager />
+                  );
+                })}
               </div>
             ))}
           </div>
@@ -137,7 +153,8 @@ export default async function Home() {
 
         <section id="ordering">
           <div className="wrap stories">
-            <div className="wide"><Photo label="Packing an order" sizes="(max-width: 820px) 100vw, 66vw" /></div>
+            {/* shortcut: this and the two fabric pictures below are AI-made; real shop photos replace them */}
+            <div className="wide"><Photo path="/images/packing.webp" label="Hands packing a folded kurti into a parcel" sizes="(max-width: 820px) 100vw, 66vw" /></div>
             <div className="panel deep">
               <h2>Packed by our own hands</h2>
               <p>Every order is packed at {name}.</p>
@@ -147,7 +164,7 @@ export default async function Home() {
 
         <section id="fabric">
           <div className="wrap stories">
-            <Photo label="Folded fabrics" sizes="(max-width: 820px) 100vw, 33vw" />
+            <Photo path="/images/fabrics.webp" label="A stack of folded kurti fabrics" sizes="(max-width: 820px) 100vw, 33vw" />
             <div className="panel">
               <h2>Know your fabric</h2>
               <p>The fabric decides how a kurti feels by evening.</p>
@@ -157,7 +174,7 @@ export default async function Home() {
                 ))}
               </dl>
             </div>
-            <Photo label="Print close-up" sizes="(max-width: 820px) 100vw, 33vw" />
+            <Photo path="/images/print.webp" label="Close-up of a floral print on cotton" sizes="(max-width: 820px) 100vw, 33vw" />
           </div>
         </section>
 

@@ -28,11 +28,13 @@ export const Petal = ({ n, eager }: { n: number; eager?: boolean }) => (
 );
 
 /** A bundled or Supabase Storage photo, or a labelled placeholder until there is one. */
-export function Photo({ path, label, sizes = "100vw", eager }: { path?: string; label: string; sizes?: string; eager?: boolean }) {
+export function Photo({ path, label, sizes = "100vw", eager, position }: {
+  path?: string; label: string; sizes?: string; eager?: boolean; position?: string;
+}) {
   return (
     <span className="tile">
       {path ? (
-        <Image src={photoSrc(path)} alt={label} fill sizes={sizes}
+        <Image src={photoSrc(path)} alt={label} fill sizes={sizes} style={position ? { objectPosition: position } : undefined}
           loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} />
       ) : (
         <span className="blank" role="img" aria-label={`Photo to come: ${label}`}>{label}</span>
