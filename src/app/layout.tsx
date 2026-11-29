@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
+import { siteUrl } from "@/lib/shop";
 import "./globals.css";
 
 // latin-ext carries the ₹ sign
@@ -8,11 +9,14 @@ const head = Playfair_Display({ variable: "--font-head", subsets: ["latin", "lat
 
 const description = "Kurtis for every day and every celebration.";
 
-// the share picture is opengraph-image.jpg beside this file
+// set here, not as an opengraph-image file, so a product page's own photo replaces it
+const picture = { url: "/images/share.jpg", width: 1200, height: 630, alt: "Look In: kurtis on silk with pink lotus flowers" };
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Look In",
   description,
-  openGraph: { title: "Look In", description, siteName: "Look In", type: "website", locale: "en_IN" },
+  openGraph: { title: "Look In", description, siteName: "Look In", type: "website", locale: "en_IN", images: [picture] },
   twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#a52d45" };

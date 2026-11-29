@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Tells the hero where the mouse is, from -1 to 1, so its layers can move by different amounts (home.css). */
+/** Tells the hero where the mouse is, from -1 to 1, so its layers can move by different amounts (store.css). */
 export function Depth() {
   const here = useRef<HTMLSpanElement>(null);
   useEffect(() => {

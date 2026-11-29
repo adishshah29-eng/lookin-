@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { LOW_STOCK, shopHref, whatsappLink } from "@/lib/catalogue";
+import { ordersOpen } from "@/lib/server";
+import { getShop, photoSrc, rupees, siteUrl } from "@/lib/shop";
+import type { SizeChart } from "@/lib/product";
+import { Colour, Photo, photoLabel, Price, SizeTable } from "../../parts";
+import { Gallery } from "./gallery";
+import { Sizes } from "./sizes";
+
+async function find(params: PageProps<"/product/[slug]">["params"]) {
+  const { slug } = await params;
+  const shop = await getShop();
+  return { ...shop, product: shop.products.find((p) => p.slug === slug) };
+}
+
+export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
+  const { product } = await find(params);
+  if (!product) return { title: "Kurti not found · Look In" };
+  const title = `${product.name} · Look In`;
+  const description = [product.colour_name, product.fabric, rupees(product.price)].filter(Boolean).join(" · ");
+  const photo = product.product_images[0];
+  return {
+    title,
+    description,
+    // without a photo the shop's own share picture stays
+    ...(photo && {
+      openGraph: { title, description, siteName: "Look In", type: "website", images: [photoSrc(photo.storage_path)] },
+    }),
+  };
+}
+
+export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
+  return (
+    <main className="product">
+      <div className="wrap">
+        <Suspense fallback={<p role="status" className="note">Loading the kurti…</p>}>
+          <Details params={params} />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
+
+async function Details({ params }: { params: PageProps<"/product/[slug]">["params"] }) {
+  const { settings, categories, product: p } = await find(params);
+  if (!p) notFound();
+
+  const category = categories.find((c) => c.id === p.category_id);
+  const chart = p.size_chart ?? (settings.size_chart as SizeChart);
+  const exchange = /^\s*\[placeholder\]/i.test(settings.exchange_policy) ? "" : String(settings.exchange_policy);
+  const facts = [["Fabric", p.fabric], ["Care", p.care], ["Fit", p.fit_notes]].filter(([, value]) => value);
+  const shots = p.product_images.map((i) => ({ src: photoSrc(i.storage_path), alt: photoLabel(p, i.alt) }));
+
+  return (
+    <>
+      <Link className="back" href={category ? shopHref({ category: category.slug }) : "/shop"}>
+        ← {category ? category.name : "All kurtis"}
+      </Link>
+      <div className="product-grid">
+        {/* keys: moving between products starts the photos and size choice afresh */}
+        {shots.length ? <Gallery key={p.id} shots={shots} /> : <div className="gallery empty"><Photo label={photoLabel(p)} /></div>}
+        <div className="product-info">
+          <h1>{p.name}</h1>
+          <Price price={p.price} was={p.compare_at_price} />
+          <Colour name={p.colour_name} hex={p.colour_hex} />
+          {p.cod_available && settings.cod_enabled && <p className="badge">Cash on Delivery available</p>}
+          <Sizes key={p.id} sizes={p.product_variants} lowStock={LOW_STOCK} canOrder={ordersOpen()}
+            whatsapp={whatsappLink(String(settings.whatsapp_number))}
+            message={{ name: p.name, url: `${siteUrl}/product/${p.slug}` }}>
+            <SizeTable chart={chart} />
+          </Sizes>
+          {p.description && <p className="description">{p.description}</p>}
+          {facts.length > 0 && (
+            <dl>
+              {facts.map(([term, value]) => (
+                <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+          )}
+          {exchange && <p className="note">{exchange}</p>}
+        </div>
+      </div>
+    </>
+  );
+}

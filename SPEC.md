@@ -37,7 +37,7 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 | Layer | Choice | Notes |
 |---|---|---|
 | Framework | **Next.js** (App Router, TypeScript) | Server Components for the storefront; Route Handlers and Server Actions for checkout and admin |
-| Styling | Tailwind CSS (installed properly, not the CDN) | Home page styles and tokens in `src/app/home.css` |
+| Styling | Tailwind CSS (installed properly, not the CDN) | Shop styles and tokens in `src/app/(store)/store.css` |
 | Database, auth, files | **Supabase** | Postgres with Row Level Security, Supabase Auth (admin only), Storage (product photos) |
 | Payments | **Razorpay** (Standard Checkout) | UPI, cards, netbanking, wallets. COD handled by our own code |
 | Hosting | Vercel (see Q1: the free plan doesn't allow commercial use) | |
@@ -50,7 +50,7 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 
 ## 4. Design direction
 
-**Base** (2026-11-29, replaces the Astral Threads style): the theme board in [docs/brand](docs/brand/theme-board.webp). Ivory and champagne grounds, deep rose headings and pill buttons, a lotus-and-silk hero, Playfair Display headings with Montserrat text. Details are in [DESIGN.md](DESIGN.md); tokens are at the top of `src/app/home.css`. The client has not approved the built page yet.
+**Base** (2026-11-29, replaces the Astral Threads style): the theme board in [docs/brand](docs/brand/theme-board.webp). Ivory and champagne grounds, deep rose headings and pill buttons, a lotus-and-silk hero, Playfair Display headings with Montserrat text. Details are in [DESIGN.md](DESIGN.md); tokens are at the top of `src/app/(store)/store.css`. The client has not approved the built page yet.
 
 **Must have:**
 1. **Product photos stay in full colour.** The page around them stays quiet so the kurti colours stand out.
@@ -160,6 +160,8 @@ Single page, as short as possible:
    - COD is allowed only if every product allows it **and** the COD switch in settings is on
    - all fields are present and valid (phone, pincode)
 3. The server works out subtotal + shipping = total, in **paise (whole numbers)**, and creates the `orders` and `order_items` rows. Each item keeps a **copy** of its name, size and price at the time of purchase.
+
+Ordering is switched on with `CHECKOUT_OPEN=yes`; otherwise there is no cart and checkout says it is coming soon. One phone number can place 5 orders an hour. The confirmation shows on the checkout screen until the order page exists (M5).
 
 ### 7.2 Paying online (Razorpay)
 1. After step 7.1, the server creates a Razorpay Order (`amount` in paise, `receipt` = our order number), saves `razorpay_order_id`, and sets `payment_status = pending`.

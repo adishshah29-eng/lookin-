@@ -3,7 +3,7 @@
 Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client questions are in [ASK.md](ASK.md).
 `[x]` done and checked · `[ ]` not done yet
 
-**Current milestone:** M2 Admin built, waiting for your try on the real database at `/admin` (M1 still waits on your review, M0 on Razorpay keys)
+**Current milestone:** M4 Cart and checkout built and switched off (`CHECKOUT_OPEN`). Next: Razorpay test keys, then M5 orders in the admin. Still open: your first try of `/admin` on the real database (M2) and approval of the home page (M1)
 
 ## M0 · Setup
 - [x] Next.js 16 app (TypeScript, Tailwind, App Router) in this folder; lint and build pass
@@ -37,7 +37,7 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 - [ ] Real Look In photos replace the reference photos and placeholders *(before launch)*
 - [ ] Choose which 3 categories show on the home page (now Anarkali, Straight, A-line; `show_on_home`)
 - [ ] WhatsApp / Instagram buttons appear *(need the real number and link, ASK.md A8)*
-- [ ] Nav and footer shared across pages, with real links *(done with the shop page, M3)*
+- [x] Nav and footer shared across pages, with real links (done with M3)
 
 ## M2 · Admin: products
 Checked on 2026-11-29 in the browser against a local stand-in for Supabase running the real migrations.
@@ -52,18 +52,25 @@ Checked on 2026-11-29 in the browser against a local stand-in for Supabase runni
 - [ ] Tried on the real Supabase: sign in, add one product with photos, see it on the home page *(you)*
 
 ## M3 · Catalogue
-- [ ] Shop page with size, colour, category and price filters
-- [ ] Product page: gallery, size selector, stock, COD badge
-- [ ] Size guide page and popup
+Checked on 2026-11-29 in a test browser against a local stand-in for Supabase with test products.
+
+- [x] Shop page with size, colour, category and price filters (`/shop`)
+- [x] Product page: gallery, size selector, stock, COD badge ("Ask on WhatsApp" shows once the number is set)
+- [x] Size guide page and popup
+- [ ] Seen with real products on the real Supabase *(you, with the M2 try)*
 
 ## M4 · Cart + checkout
-- [ ] Cart page and drawer
-- [ ] Checkout form with server-side validation
-- [ ] Razorpay payment + signature check
-- [ ] Razorpay webhook
-- [ ] Cash on Delivery rules
-- [ ] Stock reduction and oversold flag
-- [ ] Owner order email (off by default)
+Checked on 2026-11-29 in a test browser against a local stand-in for Supabase and Razorpay.
+Ordering is off until `CHECKOUT_OPEN=yes` is set. Don't set it on the live site before M5: orders can't be seen in the admin yet.
+
+- [x] Cart page and drawer, and "Add to cart" on the product page
+- [x] Checkout form with server-side validation (also: 5 orders an hour per phone number)
+- [ ] Razorpay payment + signature check: built and checked with a stand-in; try with real test keys *(needs your keys)*
+- [ ] Razorpay webhook: built and checked with signed test calls; add it in the Razorpay dashboard (`/api/razorpay/webhook`, event `payment.captured`)
+- [x] Cash on Delivery rules
+- [x] Stock reduction and oversold flag
+- [ ] Owner order email (off by default): built, not tried *(needs a Resend key)*
+- [ ] One order placed on the real Supabase *(you)*
 
 ## M5 · Admin: orders + tracking
 - [ ] Order list, filters, search
@@ -101,3 +108,5 @@ Checked on 2026-11-29 in the browser against a local stand-in for Supabase runni
 | 2026-11-29 | Admin built: login, products, sizes and stock, photos, categories. Not yet committed. |
 | 2026-11-29 | Home page redesigned to the client's theme board and hero artwork. |
 | 2026-11-29 | Home page polish (approved tasks, empty photo boxes left as they were) and photo-collage hero. |
+| 2026-11-29 | M3 built: shop page with filters, product pages, size guide, shared header and footer. |
+| 2026-11-29 | M4 built: cart, checkout, cash on delivery, Razorpay and webhook, owner email. Off until switched on. |

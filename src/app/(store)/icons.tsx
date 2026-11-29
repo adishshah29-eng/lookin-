@@ -1,5 +1,6 @@
-// Line icons in one stroke style (.icon in home.css), drawn on a 24 grid.
+// Line icons in one stroke style (.icon in store.css), drawn on a 24 grid.
 const PATHS = {
+  bag: "M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1",
   arrow: "M4 12h15M13 6l6 6-6 6",
   plus: "M12 5v14M5 12h14",
   lotus: "M12 4c2.500 2.500 3.500 5 3.500 7.500S14 16 12 17.500C10 16 8.500 14 8.500 11.500S9.500 6.500 12 4M8.800 13.500C7 11 5 9.800 3 9.500c0 5 3.500 8.500 9 8.500s9-3.500 9-8.500c-2 .3-4 1.5-5.800 4M5 20.500h14",

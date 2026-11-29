@@ -1,10 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 import { preload } from "react-dom";
 import { SAMPLE_PRODUCTS } from "@/lib/samples";
-import { getShop, imageUrl, rupees } from "@/lib/shop";
+import { shopHref, whatsappLink } from "@/lib/catalogue";
+import { getShop, rupees } from "@/lib/shop";
 import { Depth } from "./depth";
 import { CategoryIcon, Icon, serviceIcon } from "./icons";
-import "./home.css";
+import { Petal, Photo, ProductCard, Rule, Soon } from "./parts";
 
 // General facts about common kurti fabrics, not a statement of what the shop stocks.
 const FABRICS = [
@@ -25,52 +27,29 @@ const HERO_COLUMNS = [
   [["Kurta, side view", dev("hero-green")], ["Neckline close-up", dev("hero-cream-fabric")]],
 ] as const;
 
-const Rule = () => <div className="rule" aria-hidden="true"><i /></div>;
-// the flowers and petals cut from the hero artwork, with their pixel sizes
-const PETALS = [[167, 98], [230, 88], [194, 132]];
-const Petal = ({ n, eager }: { n: number; eager?: boolean }) => (
-  <Image src={`/images/petal-${n}.webp`} alt="" width={PETALS[n - 1][0]} height={PETALS[n - 1][1]} loading={eager ? "eager" : undefined} />
-);
 const Bloom = ({ file, width, height, className }: { file: string; width: number; height: number; className: string }) => (
   <Image src={`/images/${file}.webp`} alt="" width={width} height={height} className={className} loading="eager" />
 );
 const petals = (list: number[]) => list.map((n, i) => <Petal key={i} n={n} eager />);
-
-/** A bundled or Supabase Storage photo, or a labelled placeholder until there is one. */
-function Photo({ path, label, sizes = "100vw", eager }: { path?: string; label: string; sizes?: string; eager?: boolean }) {
-  return (
-    <span className="tile">
-      {path ? (
-        <Image src={path.startsWith("/") ? path : imageUrl(path)} alt={label} fill sizes={sizes}
-          loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} />
-      ) : (
-        <span className="blank" role="img" aria-label={`Photo to come: ${label}`}>{label}</span>
-      )}
-    </span>
-  );
-}
 
 export default async function Home() {
   preload("/images/silk.webp", { as: "image", fetchPriority: "high" });
   const { settings, categories, products } = await getShop();
 
   const samples = process.env.NODE_ENV === "development" && products.length === 0;
-  const newIn = samples ? SAMPLE_PRODUCTS : products;
+  const newIn = samples ? SAMPLE_PRODUCTS : products.slice(0, 8);
   const featured = categories.filter((c) => c.show_on_home).slice(0, 3);
   const newest = newIn[0];
 
   const name: string = settings.shop_name;
 
-  const digits = String(settings.whatsapp_number).replace(/\D/g, "");
-  const whatsapp = digits ? `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}` : null;
+  const whatsapp = whatsappLink(String(settings.whatsapp_number));
   const instagram = String(settings.instagram_url).startsWith("https://") ? settings.instagram_url : null;
 
   // Only promise what works today. shortcut: drop the "track" filter when /track exists (M5).
   const services = (settings.service_strip as string[]).filter(
     (s) => s && !/track/i.test(s) && (whatsapp || !/whatsapp/i.test(s)),
   );
-  // the services bar already says these, so an announcement repeating them stays hidden
-  const announcement = /exchange|\bcod\b|cash on delivery/i.test(settings.announcement_text) ? "" : settings.announcement_text;
   const exchange = /^\s*\[placeholder\]/i.test(settings.exchange_policy) ? "" : settings.exchange_policy;
 
   const cod: boolean = settings.cod_enabled;
@@ -80,29 +59,8 @@ export default async function Home() {
     ["Do I need an account to order?", "No. You can order as a guest."],
   ];
 
-  // links point at sections of this page until the shop, product and policy pages exist
-  const links = [
-    ["#new", "New arrivals"],
-    ...(featured.length ? [["#categories", "Categories"]] : []),
-    ["#fabric", "Fabric guide"],
-    ["#questions", "Questions"],
-  ];
-
   return (
-    <>
-      <a href="#top" className="skip">Skip to content</a>
-      {announcement && <p className="ann">{announcement}</p>}
-
-      <nav aria-label="Main">
-        <div className="wrap bar">
-          <a href="#top" className="mark">{name.toUpperCase()}</a>
-          <ul>
-            {links.map(([href, text]) => <li key={href}><a href={href}>{text}</a></li>)}
-          </ul>
-        </div>
-      </nav>
-
-      <main id="top" tabIndex={-1}>
+    <main>
         <header className="hero">
           {/* back to front: far petals, the photos, the flowers, petals close to the eye */}
           <span className="layer far" aria-hidden="true">
@@ -140,38 +98,15 @@ export default async function Home() {
               {samples && <p>Sample items, visible only on your computer. Add products to replace them.</p>}
             </div>
             {newIn.length === 0 ? (
-              <div className="soon">
-                <Petal n={1} />
-                <Petal n={3} />
-                <Icon name="lotus" />
-                <h3>New styles are coming soon</h3>
-                <p>Check back for the first collection.</p>
-              </div>
+              <Soon />
             ) : (
               <div className="cards">
-                {newIn.map((p) => (
-                  <article className="card" key={p.id}>
-                    <Photo
-                      path={p.product_images[0]?.storage_path}
-                      label={p.product_images[0]?.alt || [p.name, p.colour_name].filter(Boolean).join(", ")}
-                      sizes="(max-width: 1000px) 50vw, 25vw"
-                    />
-                    {p.product_variants.every((v) => v.stock === 0) && <span className="off">Sold out</span>}
-                    <div className="meta">
-                      <h3>{p.name}</h3>
-                      <p className="price">
-                        {rupees(p.price)}
-                        {p.compare_at_price && <s>{rupees(p.compare_at_price)}</s>}
-                      </p>
-                      {p.colour_name && (
-                        <p className="colour">
-                          {p.colour_hex && <i style={{ background: p.colour_hex }} />}
-                          {p.colour_name}
-                        </p>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                {newIn.map((p) => <ProductCard key={p.id} product={p} />)}
+              </div>
+            )}
+            {products.length > 0 && (
+              <div className="buttons more">
+                <Link href="/shop" className="btn outline">View all kurtis <Icon name="arrow" /></Link>
               </div>
             )}
           </div>
@@ -186,13 +121,13 @@ export default async function Home() {
               </div>
               <div className="cats">
                 {featured.map((c) => (
-                  <a href="#new" className="cat" key={c.id}>
+                  <Link href={shopHref({ category: c.slug })} className="cat" key={c.id}>
                     <Petal n={1} />
                     <CategoryIcon slug={c.slug} />
                     <b>{c.name}</b>
                     <Petal n={2} />
                     <Petal n={3} />
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -237,9 +172,9 @@ export default async function Home() {
                   <h3>{newest.name}</h3>
                   {newest.colour_name && <p>{newest.colour_name}</p>}
                   <p className="price">{rupees(newest.price)}</p>
-                  <a href={whatsapp ?? "#new"} className="btn">
-                    {whatsapp ? "Ask on WhatsApp" : "See new arrivals"} <Icon name="arrow" />
-                  </a>
+                  {newest.slug && (
+                    <Link href={`/product/${newest.slug}`} className="btn">View this kurti <Icon name="arrow" /></Link>
+                  )}
                 </div>
                 <Photo
                   path={newest.product_images[0]?.storage_path}
@@ -293,33 +228,6 @@ export default async function Home() {
             </div>
           </div>
         </section>
-      </main>
-
-      <footer>
-        <div className="wrap">
-          <div className="cols">
-            <div>
-              <p className="mark">{name.toUpperCase()}</p>
-              <p className="tagline">Timeless Elegance. Always You.</p>
-              <address>
-                {[settings.shop_address, settings.contact_phone, settings.contact_email]
-                  .filter(Boolean)
-                  .map((line) => <div key={line}>{line}</div>)}
-              </address>
-            </div>
-            <div>
-              <h2>Categories</h2>
-              {categories.map((c) => <a href="#new" key={c.id}>{c.name}</a>)}
-            </div>
-            <div>
-              <h2>Explore</h2>
-              {links.map(([href, text]) => <a href={href} key={href}>{text}</a>)}
-              <a href="#ordering">Ordering</a>
-            </div>
-          </div>
-          <p className="legal">© 2026 {name}</p>
-        </div>
-      </footer>
-    </>
+    </main>
   );
 }

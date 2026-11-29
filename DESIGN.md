@@ -23,7 +23,7 @@ rounded:
 # Look In design
 
 Source: the theme board, [docs/brand/theme-board.webp](docs/brand/theme-board.webp) (given 2026-11-29).
-Mood: elegant, feminine, timeless, festive. Tokens live at the top of `src/app/home.css`.
+Mood: elegant, feminine, timeless, festive. Tokens live at the top of `src/app/(store)/store.css`.
 The admin (`/admin`) keeps its own plain colours and only shares the two typefaces.
 
 ## Colour
@@ -40,10 +40,12 @@ Montserrat for everything else.
 - Section titles are centred with a thin gold rule and a rose diamond under them. No labels above headings.
 - Category cards: silk ground with a fine gold frame, one fine garment drawing, name, three petals.
 - Product cards: the photo is the card; name, price and colour centred under it.
-- Icons are line drawings in `src/app/icons.tsx`.
+- Filters and sizes are pill chips; the chosen one is filled deep rose; a sold-out size is struck through.
+- The cart opens in a drawer from the right; payment choices are two bordered rows, the chosen one blush.
+- Icons are line drawings in `src/app/(store)/icons.tsx`.
 
 ## Imagery
-- Hero: headline, one line and a button, centred, then seven cards in five equal columns, bottoms aligned: two stacked, one at 90% height, one at 76%, one at 90%, two stacked (layout the user gave on 2026-11-29, up to 1344px wide and 470px tall). Plain silk (`silk.webp`) with lotus and petals in layers; the large flower stands behind the cards. A phone shows the three middle columns.
+- Hero: headline, one line and a button, centred, then seven cards in five equal columns, bottoms aligned: two stacked, one at 90% height, one at 76%, one at 90%, two stacked (layout the user gave on 2026-11-29: 1344 by 470px at a 1520px screen; wider screens scale cards, headline and page edges up to keep the same share). Plain silk (`silk.webp`) with lotus and petals in layers; the large flower stands behind the cards. A phone shows the three middle columns.
 - Hero sample pictures (`public/images/ref/`) show in development only; otherwise each card is a labelled placeholder.
 - Flowers, leaf and petals (`flower-*`, `leaf-right`, `petal-*.webp`) are cut from the supplied artwork, `docs/brand/hero-lotus.webp`; petals have light and shade baked in.
 - Kurti photos stay in full colour. Until real ones exist, tiles are labelled placeholders.
@@ -51,7 +53,7 @@ Montserrat for everything else.
 ## Motion
 Depth in the hero, back to front: soft pale petals, the photos on deep shadows, crisp flowers and petals, large out-of-focus petals.
 - Petals tumble into place as the page opens.
-- With a mouse, each layer moves by its own amount and the photos tip very slightly (`src/app/depth.tsx`).
+- With a mouse, each layer moves by its own amount and the photos tip very slightly (`src/app/(store)/depth.tsx`).
 - While scrolling, near layers pass faster than far ones, where the browser supports it.
 - All of it is off when the visitor asks for reduced motion.
 

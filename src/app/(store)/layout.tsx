@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { shopHref } from "@/lib/catalogue";
+import { ordersOpen } from "@/lib/server";
+import { cartData, getShop } from "@/lib/shop";
+import { CartButton } from "./cart/drawer";
+import "./store.css";
+
+const LINKS = [
+  ["/#new", "New arrivals"],
+  ["/shop", "Shop"],
+  ["/#categories", "Categories"],
+  ["/#fabric", "Fabric guide"],
+  ["/#questions", "Questions"],
+];
+
+/** Header and footer for every shop page. */
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  const shop = await getShop();
+  const { settings, categories } = shop;
+  const name: string = settings.shop_name;
+  // the home page's services bar already says these, so an announcement repeating them stays hidden
+  const announcement = /exchange|\bcod\b|cash on delivery/i.test(settings.announcement_text) ? "" : settings.announcement_text;
+  const links = LINKS.filter(([href]) => href !== "/#categories" || categories.some((c) => c.show_on_home));
+
+  return (
+    <>
+      <a href="#content" className="skip">Skip to content</a>
+      {announcement && <p className="ann">{announcement}</p>}
+
+      <nav aria-label="Main">
+        <div className="wrap bar">
+          <Link href="/" className="mark">{name.toUpperCase()}</Link>
+          <ul>
+            {links.map(([href, text]) => <li key={href}><Link href={href}>{text}</Link></li>)}
+          </ul>
+          {ordersOpen() && <CartButton data={cartData(shop)} />}
+        </div>
+      </nav>
+
+      <div id="content" tabIndex={-1}>{children}</div>
+
+      <footer>
+        <div className="wrap">
+          <div className="cols">
+            <div>
+              <p className="mark">{name.toUpperCase()}</p>
+              <p className="tagline">Timeless Elegance. Always You.</p>
+              <address>
+                {[settings.shop_address, settings.contact_phone, settings.contact_email]
+                  .filter(Boolean)
+                  .map((line) => <div key={line}>{line}</div>)}
+              </address>
+            </div>
+            <div>
+              <h2>Categories</h2>
+              {categories.map((c) => <Link href={shopHref({ category: c.slug })} key={c.id}>{c.name}</Link>)}
+            </div>
+            <div>
+              <h2>Explore</h2>
+              {links.map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
+              <Link href="/size-guide">Size guide</Link>
+            </div>
+          </div>
+          <p className="legal">© 2026 {name}</p>
+        </div>
+      </footer>
+    </>
+  );
+}
