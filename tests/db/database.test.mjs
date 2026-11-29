@@ -11,7 +11,9 @@ const OTHER_SIZE = "00000000-0000-0000-0000-00000000000b";
 let db;
 const one = async (sql, args) => (await db.query(sql, args)).rows[0];
 const rows = async (sql, args) => (await db.query(sql, args)).rows;
-const as = async (role, uid = "") => db.exec(`reset role; set test.uid = '${uid}'; ${role ? `set role ${role};` : ""}`);
+const SESSION = "00000000-0000-0000-0000-0000000000aa";
+const as = async (role, uid = "", session = "") =>
+  db.exec(`reset role; set test.uid = '${uid}'; set test.session = '${session}'; ${role ? `set role ${role};` : ""}`);
 
 before(async () => {
   db = await newDatabase();
@@ -19,6 +21,7 @@ before(async () => {
     insert into products (id, slug, name, price) values ('${PRODUCT}', 'a', 'A', 100000);
     insert into products (id, slug, name, price, is_active) values ('${HIDDEN}', 'b', 'Hidden', 100000, false);
     insert into auth.users values ('${ADMIN}');
+    insert into auth.sessions values ('${SESSION}', '${ADMIN}');
   `);
 });
 beforeEach(async () => {
@@ -156,12 +159,27 @@ describe("who can do what", () => {
   test("an admin sees orders, edits the shop and uploads photos", async () => {
     await newOrder("cod");
     await db.exec(`insert into admin_users values ('${ADMIN}')`);
-    await as("authenticated", ADMIN);
+    await as("authenticated", ADMIN, SESSION);
     assert.equal((await rows("select * from orders")).length, 1);
     assert.equal((await rows("select * from products")).length, 2);
     assert.equal((await rows("update settings set shop_name = 'Look In' returning id")).length, 1);
     await db.query("insert into storage.objects (bucket_id) values ('product-images')");
     await assert.rejects(db.query("insert into storage.objects (bucket_id) values ('other-bucket')"));
     await assert.rejects(db.query("select confirm_order('00000000-0000-0000-0000-00000000dead')"), /permission denied/);
+  });
+  test("signing out ends an admin's powers at once, even for a copy of the sign-in token", async () => {
+    await newOrder("cod");
+    await db.exec(`insert into admin_users values ('${ADMIN}')`);
+    const sees = async (session) => {
+      await as("authenticated", ADMIN, session);
+      return [(await one("select is_admin() as ok")).ok, (await rows("select * from orders")).length];
+    };
+    assert.deepEqual(await sees(SESSION), [true, 1]);
+    assert.deepEqual(await sees(""), [false, 0]);
+    await as("");
+    await db.exec("delete from auth.sessions");
+    assert.deepEqual(await sees(SESSION), [false, 0]);
+    await as("");
+    await db.exec(`insert into auth.sessions values ('${SESSION}', '${ADMIN}')`);
   });
 });

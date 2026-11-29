@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { Category, Product } from "../../src/lib/catalogue.ts";
 import {
-  breadcrumbJsonLd, catalogueFacts, categoryHeading, clip, factsLine, faqJsonLd, homeDescription, jsonLd, llmsText,
+  breadcrumbJsonLd, catalogueFacts, categoryHeading, clip, factsLine, faqJsonLd, homeDescription, jsonLd, llmsText, securityText,
   organizationJsonLd, productDescription, productJsonLd, shopQuestions, type ShopSettings,
 } from "../../src/lib/seo.ts";
 
@@ -138,5 +138,24 @@ describe("llms.txt", () => {
   test("product text cannot add lines of its own", () => {
     const sneaky = llmsText({ settings, categories, products: [product({ name: "Kurta\n# Injected" })], siteUrl: SITE, ordering: false, online: false });
     assert.doesNotMatch(sneaky, /^# Injected/m);
+  });
+});
+
+describe("security.txt", () => {
+  const expires = new Date("2027-05-01T00:00:00Z");
+  test("names the shop's email and contact page, and when it runs out", () => {
+    assert.equal(securityText({ email: "help@example.test", siteUrl: SITE, expires }), [
+      "Contact: mailto:help@example.test",
+      `Contact: ${SITE}/contact`,
+      "Expires: 2027-05-01T00:00:00.000Z",
+      "Preferred-Languages: en",
+      `Canonical: ${SITE}/.well-known/security.txt`,
+      "",
+    ].join("\n"));
+  });
+  test("still has a contact when no email is filled in", () => {
+    const text = securityText({ email: "", siteUrl: SITE, expires });
+    assert.ok(text.startsWith(`Contact: ${SITE}/contact\n`));
+    assert.ok(!text.includes("mailto:"));
   });
 });

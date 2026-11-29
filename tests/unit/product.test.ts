@@ -1,7 +1,7 @@
 // The admin's product form rules and web addresses.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { parseProduct, slugify } from "../../src/lib/product.ts";
+import { isJpeg, parseProduct, slugify } from "../../src/lib/product.ts";
 
 const good: Record<string, string> = {
   name: "Kurta", slug: "", description: "", fabric: "", care: "", fit_notes: "", category_id: "",
@@ -60,6 +60,16 @@ describe("product form", () => {
       { size_chart: JSON.stringify({ unit: "in", columns: ["Bust"], rows: [{ size: "M", values: [-1] }] }) }];
     for (const bad of refused) {
       assert.ok(parse(bad).error, JSON.stringify(bad).slice(0, 80));
+    }
+  });
+});
+
+describe("photos", () => {
+  const sent = (content: string | Uint8Array<ArrayBuffer>) => isJpeg(new Blob([content], { type: "image/jpeg" }));
+  test("a JPEG is accepted", async () => assert.equal(await sent(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0])), true));
+  test("anything else is refused, whatever it is labelled", async () => {
+    for (const fake of ["<html><script>alert(1)</script></html>", "", new Uint8Array([0xff, 0xd8]), new Uint8Array([0x89, 0x50, 0x4e, 0x47])]) {
+      assert.equal(await sent(fake), false, String(fake));
     }
   });
 });

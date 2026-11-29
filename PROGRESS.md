@@ -113,7 +113,12 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Migration `20261129000100_cod_stock.sql` applied to the real Supabase and checked (2026-11-29): a cash order without enough stock is now refused
 - [ ] In the Razorpay dashboard, check that payments are captured automatically *(you)*
 - [ ] Fake cash orders: decide on phone verification, a bot check or accept-first ([ASK.md](ASK.md) A13)
-- [ ] Later, if wanted: a "check payment with Razorpay" button for orders stuck at "Payment pending"; clearing out old unpaid orders; a full Content-Security-Policy; order numbers that can't be guessed; running the tests automatically on GitHub
+- [ ] Later, if wanted: a "check payment with Razorpay" button for orders stuck at "Payment pending"; clearing out old unpaid orders; order numbers that can't be guessed; running the tests automatically on GitHub
+- [x] Security check (2026-11-30) on a local stand-in and its fixes: photo contents checked, content policy and other headers, `/.well-known/security.txt`, size limit on the payment webhook, visitor address for limits
+- [x] Razorpay's payment window opened with test keys under the new content policy, on this computer (owner, 2026-11-30)
+- [x] Migration `20261130000000_signed_out_admin.sql` applied to the real Supabase (2026-11-30): signing out ends admin access at once. Rule and permissions checked, `npm run db:verify` passes
+- [x] Admin signed out, signed in again and opened after that change (owner, 2026-11-30)
+- [ ] After deploying: confirm static pages no longer send `Access-Control-Allow-Origin: *`
 - [ ] Domain (v1 launch or v2)
 
 ## Log
@@ -143,3 +148,4 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-29 | Tests added and a break-and-fix pass: ordering made safe against retries and races, kinder limits, payment flags, admin error handling and save conflicts. Not yet committed. |
 | 2026-11-29 | Search and AI visibility built and tested (207 tests pass). Not yet committed. |
 | 2026-11-29 | Blog section built and 18 draft guides written; none published. Not yet committed. |
+| 2026-11-30 | Security check run and its findings fixed. Database part applied to the real Supabase; not yet committed. |

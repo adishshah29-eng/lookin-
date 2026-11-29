@@ -210,6 +210,18 @@ export const faqJsonLd = (questions: [string, string][]) => ({
 const LLMS_KURTIS = 30;
 const LLMS_GUIDES = 20;
 
+/** How to report a security problem (RFC 9116). The contact page is listed too, so there is always a way. */
+export function securityText({ email, siteUrl, expires }: { email: string; siteUrl: string; expires: Date }) {
+  return [
+    ...(email ? [`Contact: mailto:${oneLine(email)}`] : []),
+    `Contact: ${absolute("/contact", siteUrl)}`,
+    `Expires: ${expires.toISOString()}`,
+    "Preferred-Languages: en",
+    `Canonical: ${absolute("/.well-known/security.txt", siteUrl)}`,
+    "",
+  ].join("\n");
+}
+
 export function llmsText({ settings, categories, products, posts = [], siteUrl, ordering, online }: {
   settings: ShopSettings; categories: Category[]; products: Product[]; siteUrl: string;
   /** published guides, newest first */

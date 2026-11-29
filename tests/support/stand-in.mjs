@@ -1,6 +1,7 @@
 // A local stand-in for Supabase (sign-in, REST, storage) and Razorpay, on a real Postgres in memory with the
 // shop's migrations, so Row Level Security and the database functions behave as they do live.
 // Only for tests: nothing here talks to a real service.
+import { randomUUID } from "node:crypto";
 import http from "node:http";
 import { ADMIN, newDatabase } from "./database.mjs";
 
@@ -39,11 +40,12 @@ export async function startStandIn(port) {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   let issued = 0;
   const refreshTokens = new Map();
-  const session = (uid, email) => {
+  const session = async (uid, email, sid = randomUUID()) => {
     const exp = Math.floor(Date.now() / 1000) + 3600;
     const refresh = `refresh-${++issued}`;
-    refreshTokens.set(refresh, [uid, email]);
-    return { access_token: `${b64({ alg: "HS256" })}.${b64({ sub: uid, exp, n: issued })}.standin`, refresh_token: refresh, token_type: "bearer", expires_in: 3600, expires_at: exp, user: { id: uid, email } };
+    refreshTokens.set(refresh, [uid, email, sid]);
+    await asOwner("insert into auth.sessions values ($1, $2) on conflict do nothing", [sid, uid]);
+    return { access_token: `${b64({ alg: "HS256" })}.${b64({ sub: uid, session_id: sid, exp, n: issued })}.standin`, refresh_token: refresh, token_type: "bearer", expires_in: 3600, expires_at: exp, user: { id: uid, email } };
   };
 
   const ident = (s) => { if (!/^[a-z][a-z0-9_]*$/.test(s)) throw new Error("bad name " + s); return s; };
@@ -96,11 +98,11 @@ export async function startStandIn(port) {
     return out;
   }
   const val = (v) => (v !== null && typeof v === "object" ? JSON.stringify(v) : v);
-  const role = async (name, uid = "") => db.exec(`reset role; set test.uid = '${uid}'; set role ${name};`);
+  const role = async (name, uid = "", sid = "") => db.exec(`reset role; set test.uid = '${uid}'; set test.session = '${sid}'; set role ${name};`);
 
   async function rest(req, url, body, who) {
     const q = url.searchParams, table = url.pathname.split("/")[3];
-    await role(who.role, who.uid);
+    await role(who.role, who.uid, who.sid);
     if (table === "rpc") {
       const fn = ident(url.pathname.split("/")[4]);
       const a = body ? JSON.parse(body) : {};
@@ -139,6 +141,7 @@ export async function startStandIn(port) {
   // one database job at a time: the role is set per connection
   let queue = Promise.resolve();
   const queued = (job) => { const result = queue.then(job); queue = result.catch(() => {}); return result; };
+  const asOwner = (query, args) => queued(async () => { await db.exec("reset role"); return db.query(query, args); });
 
   const server = http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c);
@@ -150,7 +153,7 @@ export async function startStandIn(port) {
     else if (token.endsWith(".standin")) {
       try {
         const p = JSON.parse(Buffer.from(token.split(".")[1], "base64url"));
-        if (p.exp * 1000 > Date.now()) who = { role: "authenticated", uid: p.sub };
+        if (p.exp * 1000 > Date.now()) who = { role: "authenticated", uid: p.sub, sid: p.session_id };
         else return send(401, { code: "PGRST301", message: "JWT expired" });
       } catch { return send(401, { message: "bad token" }); }
     }
@@ -174,13 +177,16 @@ export async function startStandIn(port) {
         const body = JSON.parse(raw);
         if (url.searchParams.get("grant_type") === "refresh_token") {
           const known = refreshTokens.get(body.refresh_token);
-          return known ? send(200, session(...known)) : send(400, { code: 400, error_code: "refresh_token_not_found", msg: "Invalid refresh token" });
+          return known ? send(200, await session(...known)) : send(400, { code: 400, error_code: "refresh_token_not_found", msg: "Invalid refresh token" });
         }
         const account = Object.entries(ACCOUNTS).find(([, [email, password]]) => email === body.email && password === body.password);
         if (!account) return send(400, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" });
-        return send(200, session(account[0] === "admin" ? ADMIN : VISITOR, body.email));
+        return send(200, await session(account[0] === "admin" ? ADMIN : VISITOR, body.email));
       }
-      if (url.pathname === "/auth/v1/logout") return send(204);
+      if (url.pathname === "/auth/v1/logout") {
+        if (who.sid) await asOwner("delete from auth.sessions where id = $1", [who.sid]);
+        return send(204);
+      }
       if (url.pathname.startsWith("/storage/v1/object/public/")) {
         const file = files.get(decodeURIComponent(url.pathname.split("product-images/")[1] ?? ""));
         res.writeHead(file ? 200 : 404, { "content-type": "image/jpeg" });
@@ -188,7 +194,7 @@ export async function startStandIn(port) {
       }
       if (url.pathname.startsWith("/storage/v1/object/")) {
         // the real bucket lets only admins write
-        const isAdmin = who.uid && (await queued(async () => { await role("authenticated", who.uid); return (await db.query("select is_admin() as v")).rows[0].v; }));
+        const isAdmin = who.uid && (await queued(async () => { await role("authenticated", who.uid, who.sid); return (await db.query("select is_admin() as v")).rows[0].v; }));
         if (!isAdmin) return send(403, { message: "new row violates row-level security policy" });
         if (req.method === "DELETE") { for (const p of JSON.parse(raw).prefixes) files.delete(p); return send(200, []); }
         const form = await new Request(url, { method: "POST", headers: req.headers, body: raw }).formData();

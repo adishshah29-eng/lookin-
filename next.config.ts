@@ -5,7 +5,36 @@ import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-b
 // receiving it in pieces as visitors do (most AI crawlers don't run scripts at all)
 const AI_CRAWLERS = "Googlebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|CCBot|meta-externalagent|Amazonbot|DuckAssistBot|Bytespider|MistralAI-User";
 
+const origin = (url?: string) => (url ? new URL(url).origin : "");
+// the shop's own address, worked out as in src/lib/shop.ts
+const ownOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : origin(process.env.NEXT_PUBLIC_SITE_URL) || "http://localhost:3000";
+
+// Where pages may load things from: the shop itself, Razorpay's payment window, the product photos and the
+// map on the contact page. Anything new from another site must be added here, or the browser blocks it.
+// shortcut: scripts written into the page stay allowed, as Next writes its own; forbidding them needs a
+// fresh page for every visitor (node_modules/next/dist/docs, "content-security-policy")
+const dev = process.env.NODE_ENV === "development";
+const razorpay = "https://*.razorpay.com";
+const contentPolicy = [
+  "default-src 'self'",
+  // development only: React's error details, and the analytics script Vercel serves itself when live
+  `script-src 'self' 'unsafe-inline' ${razorpay}${dev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  `style-src 'self' 'unsafe-inline' ${razorpay}`,
+  `img-src 'self' data: blob: ${razorpay} ${origin(process.env.NEXT_PUBLIC_SUPABASE_URL)}`,
+  `font-src 'self' data: ${razorpay}`,
+  `connect-src 'self' ${razorpay}`,
+  `frame-src ${razorpay} https://www.google.com`,
+  `form-action 'self' ${razorpay}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  // no other site may show the shop or admin inside a frame
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   // the blog's article files travel with the server, for pages built after the deploy
@@ -13,15 +42,17 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|${AI_CRAWLERS}`, "i"),
   // product photos are resized in the browser, but a detailed one can still pass the default 1 MB
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
-  // no other site may show the shop or admin inside a frame
   headers: async () => [
     {
       source: "/:path*",
       headers: [
-        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        { key: "Content-Security-Policy", value: contentPolicy },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        // otherwise Vercel lets any site's scripts read the pages it serves ready-made
+        { key: "Access-Control-Allow-Origin", value: ownOrigin },
       ],
     },
   ],

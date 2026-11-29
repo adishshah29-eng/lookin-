@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { describe, test } from "node:test";
 import { MAX_COD_PIECES, MAX_LINES, MAX_QTY, priceCart, rupees, shippingFor, type CartVariant, type Rules } from "../../src/lib/cart.ts";
-import { mergeItems, orderInput, paymentProof, signedBy } from "../../src/lib/order.ts";
+import { clientIp, mergeItems, orderInput, paymentProof, signedBy } from "../../src/lib/order.ts";
 import { tidyPhone } from "../../src/lib/phone.ts";
 
 const v = (price: number, stock: number, cod = true): CartVariant =>
@@ -128,5 +128,15 @@ describe("what the database cannot store is refused at the door", () => {
     const base = input({}).data!;
     assert.ok(orderInput.safeParse({ ...base, attempt: "00000000-0000-4000-8000-0000000000aa" }).success);
     assert.equal(orderInput.safeParse({ ...base, attempt: "1; drop table orders" }).success, false);
+  });
+});
+
+describe("visitor address", () => {
+  test("is the one the nearest proxy added, not one the visitor typed in front of it", () => {
+    assert.equal(clientIp("203.0.113.7"), "203.0.113.7");
+    assert.equal(clientIp("1.1.1.1, 203.0.113.7"), "203.0.113.7");
+  });
+  test("is 'unknown' without one", () => {
+    for (const header of [null, "", "  "]) assert.equal(clientIp(header), "unknown");
   });
 });

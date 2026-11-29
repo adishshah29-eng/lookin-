@@ -48,6 +48,12 @@ export function mergeItems(items: CartItem[]) {
   return [...qty].map(([variantId, n]) => ({ variantId, qty: n }));
 }
 
+/**
+ * The visitor's address from X-Forwarded-For: the last one, added by the proxy nearest the shop. Anything
+ * in front of it is what the visitor sent. Vercel replaces the whole header with the one real address.
+ */
+export const clientIp = (forwarded: string | null) => forwarded?.split(",").at(-1)!.trim() || "unknown";
+
 /** Razorpay signs with HMAC-SHA256: the payment as "order_id|payment_id", a webhook as its raw body. */
 export function signedBy(secret: string, message: string, signature: string) {
   const expected = Buffer.from(createHmac("sha256", secret).update(message).digest("hex"));

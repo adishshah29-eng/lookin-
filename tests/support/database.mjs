@@ -10,6 +10,9 @@ export async function newDatabase() {
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create schema storage;
     create table auth.users (id uuid primary key);
+    create table auth.sessions (id uuid primary key, user_id uuid not null);
+    create function auth.jwt() returns jsonb language sql stable as
+      $$ select jsonb_build_object('session_id', nullif(current_setting('test.session', true), '')) $$;
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     create table storage.buckets (id text primary key, name text, public boolean,

@@ -4,6 +4,7 @@ import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { rupees } from "./cart";
+import { clientIp } from "./order";
 import { ATTENTION_LABEL } from "./orders";
 import { siteUrl } from "./shop";
 
@@ -14,8 +15,8 @@ export const ordersOpen = () => process.env.CHECKOUT_OPEN === "yes";
 export const hashed = (value: string) =>
   createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").update(value).digest("hex").slice(0, 32);
 
-/** Who is asking, by IP. Vercel sets this header itself; behind another host, check a visitor can't send it. */
-export const visitorId = async () => hashed((await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown");
+/** Who is asking, by IP. Vercel sets this header itself; behind another host, check it adds or replaces it. */
+export const visitorId = async () => hashed(clientIp((await headers()).get("x-forwarded-for")));
 
 type Limit = {
   /** defaults to the visitor; pass hashed() for anything personal */

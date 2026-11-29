@@ -6,10 +6,25 @@ import { recordPayment, sendOrderAlert, serviceDb } from "@/lib/server";
 
 const answer = (status: number, message: string) => Response.json({ message }, { status });
 
+// Razorpay's messages are a few thousand characters
+const MAX_BYTES = 256 * 1024;
+
+/** The body as text, or null once it passes MAX_BYTES: anyone can call this address, signed or not. */
+async function bodyText(request: Request) {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of (request.body ?? []) as unknown as AsyncIterable<Uint8Array>) {
+    if ((size += chunk.length) > MAX_BYTES) return null;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 export async function POST(request: Request) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) return answer(503, "Webhook is not set up");
-  const body = await request.text();
+  const body = await bodyText(request);
+  if (body === null) return answer(413, "Too large");
   if (!signedBy(secret, body, request.headers.get("x-razorpay-signature") ?? "")) return answer(400, "Bad signature");
 
   let event;

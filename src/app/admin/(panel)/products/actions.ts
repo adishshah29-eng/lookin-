@@ -5,7 +5,7 @@ import { revalidateTag, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
-import { MAX_PHOTOS, parseProduct, slugify } from "@/lib/product";
+import { isJpeg, MAX_PHOTOS, parseProduct, slugify } from "@/lib/product";
 import type { ActionState } from "../../action-form";
 
 const ok = { error: "" };
@@ -104,7 +104,7 @@ export async function addPhoto(productId: string, form: FormData): Promise<Actio
   const db = await requireAdmin();
   uuid(productId);
   const file = form.get("photo");
-  if (!(file instanceof File) || file.type !== "image/jpeg" || file.size === 0) return { error: "That file is not a photo we can use." };
+  if (!(file instanceof File) || file.type !== "image/jpeg" || !(await isJpeg(file))) return { error: "That file is not a photo we can use." };
   if (file.size > MAX_PHOTO_BYTES) return { error: "That photo is too large." };
 
   const existing = await db.from("product_images").select("position").eq("product_id", productId);

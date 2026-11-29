@@ -4,6 +4,12 @@ import { z } from "zod";
 export const DEFAULT_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 export const MAX_PHOTOS = 8;
 
+/** True when the file starts like a JPEG. Its name and type are only what the sender says. */
+export async function isJpeg(file: Blob) {
+  const [a, b, c] = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+  return a === 0xff && b === 0xd8 && c === 0xff;
+}
+
 export const slugify = (text: string) =>
   text.toLowerCase().normalize("NFKD").replace(/\p{Diacritic}/gu, "")
     .replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "");
