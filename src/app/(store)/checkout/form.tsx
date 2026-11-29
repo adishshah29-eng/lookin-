@@ -40,6 +40,8 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
   const cart = priceCart(items, data.variants, data.rules);
   const [chosen, setChosen] = useState<"online" | "cod">("online");
   const [error, setError] = useState("");
+  // set once the order exists: the emptied cart must not read as "your cart is empty" while its page opens
+  const [opening, setOpening] = useState("");
   const phone = useRef("");
   const [busy, startTransition] = useTransition();
 
@@ -53,6 +55,7 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
     } catch {
       // the order page then asks for the number
     }
+    setOpening(order.orderNumber);
     router.push(`/order/${order.orderNumber}`);
     clearCart();
   };
@@ -106,6 +109,8 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
   };
 
   if (!ready) return <p role="status" className="note">Loading your cart…</p>;
+
+  if (opening) return <p role="status" className="note">Order {opening} placed. Opening it…</p>;
 
   if (!items.length) {
     return (

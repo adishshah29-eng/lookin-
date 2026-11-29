@@ -29,7 +29,7 @@ export default async function Privacy() {
       </ul>
 
       <h2>What stays in your browser</h2>
-      <p>Your cart is saved in your browser so it is still there next time. After you order, your mobile number is kept in that browser tab so the order page can show your order. This site uses no advertising or analytics cookies.</p>
+      <p>Your cart is saved in your browser so it is still there next time. After you order, your mobile number is kept in that browser tab so the order page can show your order. This site uses no advertising or analytics cookies. We count page visits with Vercel Web Analytics, which uses no cookies and does not identify you.</p>
       <p>To limit repeated requests, the server briefly notes the internet address they come from.</p>
 
       <h2>How long we keep it</h2>

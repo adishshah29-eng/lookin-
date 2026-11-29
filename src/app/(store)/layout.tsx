@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
 import { shopHref } from "@/lib/catalogue";
 import { ordersOpen } from "@/lib/server";
@@ -79,6 +80,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </footer>
+      {/* page views on the shop only, never the admin; no cookies, counts only on Vercel */}
+      <Analytics />
     </>
   );
 }

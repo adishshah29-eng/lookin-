@@ -14,7 +14,7 @@ Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client qu
 - [x] Public sign-up switched off
 - [x] `npm run db:verify` passes (8 of 8)
 - [x] Admin account created (developer login; add the client's own before launch)
-- [ ] Razorpay test keys added to `.env.local` *(you)*
+- [x] Razorpay test keys added to `.env.local` (2026-11-29); still to add in Vercel *(you)*
 - [x] Git repository on GitHub (`adishshah29-eng/lookin-`)
 - [x] Deployed to Vercel (dev): https://lookin-sable.vercel.app
 
@@ -65,7 +65,7 @@ Ordering is off until `CHECKOUT_OPEN=yes` is set. On the live site, set it only 
 
 - [x] Cart page and drawer, and "Add to cart" on the product page
 - [x] Checkout form with server-side validation (also: 5 orders an hour per phone number)
-- [ ] Razorpay payment + signature check: built and checked with a stand-in; try with real test keys *(needs your keys)*
+- [x] Razorpay payment + signature check: test payment LI-1001 (netbanking, test mode) paid, order placed, stock 4 → 3, on the real database (2026-11-29)
 - [ ] Razorpay webhook: built and checked with signed test calls; add it in the Razorpay dashboard (`/api/razorpay/webhook`, event `payment.captured`)
 - [x] Cash on Delivery rules
 - [x] Stock reduction and oversold flag
