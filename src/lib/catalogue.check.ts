@@ -1,6 +1,6 @@
 // `npm run catalogue:check`
 import assert from "node:assert/strict";
-import { facets, filterProducts, shopHref, whatsappLink, type Category, type Product } from "./catalogue.ts";
+import { facets, filterProducts, published, shopHref, whatsappLink, type Category, type Product } from "./catalogue.ts";
 
 const product = (id: string, price: number, colour: string, category: string | null, stock: Record<string, number>): Product => ({
   id, slug: id, name: id, description: "", fabric: "", care: "", fit_notes: "", category_id: category,
@@ -34,5 +34,8 @@ assert.equal(shopHref({ category: "a-line", colour: "Bottle green" }), "/shop?ca
 assert.equal(whatsappLink(""), null);
 assert.equal(whatsappLink("98765 43210"), "https://wa.me/919876543210");
 assert.equal(whatsappLink("+91 98765 43210", "Hi & bye"), "https://wa.me/919876543210?text=Hi%20%26%20bye");
+
+assert.equal(published(" [placeholder] Exchange in 7 days"), "");
+assert.equal(published("Exchange in 7 days. "), "Exchange in 7 days.");
 
 console.log("catalogue checks passed");

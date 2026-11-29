@@ -3,7 +3,7 @@
 Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client questions are in [ASK.md](ASK.md).
 `[x]` done and checked · `[ ]` not done yet
 
-**Current milestone:** M5 Orders in the admin and order tracking built. Next: M6 content and launch. Still open: your first try of `/admin` and one order on the real database (M2, M4, M5), Razorpay test keys (M4) and approval of the home page (M1)
+**Current milestone:** M6 pages and search setup built; what's left before launch needs you or the client ([ASK.md](ASK.md)). Still open: your first try of `/admin` and one order on the real database (M2, M4, M5), Razorpay test keys (M4) and approval of the home page (M1)
 
 ## M0 · Setup
 - [x] Next.js 16 app (TypeScript, Tailwind, App Router) in this folder; lint and build pass
@@ -84,9 +84,13 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase an
 - [ ] One order taken from placed to delivered on the real Supabase *(you)*
 
 ## M6 · Content + launch
-- [ ] Policy pages (terms, privacy, refund/exchange, shipping)
-- [ ] About and Contact pages
-- [ ] SEO, Open Graph, sitemap, robots
+Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
+
+- [x] Policy pages (terms, privacy, refund/exchange, shipping), written as drafts from how the site works
+- [ ] Policy wording confirmed and the exchange policy filled in under Settings *(client, ASK.md A4, A11, A12)*
+- [x] About and Contact pages (About is short until the client sends the story)
+- [x] SEO, Open Graph, sitemap, robots, product structured data
+- [ ] Lighthouse mobile score of 85+ on the home and product pages ([SPEC.md §11](SPEC.md))
 - [ ] [SPEC.md §13](SPEC.md) launch checklist complete
 - [ ] Every open item in [ASK.md](ASK.md) answered
 - [ ] Supabase secret key replaced with a new one (it was shared in chat)
@@ -113,4 +117,5 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase an
 | 2026-11-29 | Home page polish (approved tasks, empty photo boxes left as they were) and photo-collage hero. |
 | 2026-11-29 | M3 built: shop page with filters, product pages, size guide, shared header and footer. |
 | 2026-11-29 | M4 built: cart, checkout, cash on delivery, Razorpay and webhook, owner email. Off until switched on. |
-| 2026-11-29 | M5 built: admin dashboard, orders and settings, order page and `/track`. Not yet committed. |
+| 2026-11-29 | M5 built: admin dashboard, orders and settings, order page and `/track`. |
+| 2026-11-29 | M6 pages built: policies, About, Contact, sitemap, robots, product structured data. Not yet committed. |

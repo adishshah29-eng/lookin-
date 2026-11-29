@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LOW_STOCK, shopHref, whatsappLink } from "@/lib/catalogue";
+import { LOW_STOCK, published, shopHref, soldOut, whatsappLink } from "@/lib/catalogue";
 import { ordersOpen } from "@/lib/server";
 import { getShop, photoSrc, rupees, siteUrl } from "@/lib/shop";
 import type { SizeChart } from "@/lib/product";
@@ -50,12 +50,31 @@ async function Details({ params }: { params: PageProps<"/product/[slug]">["param
 
   const category = categories.find((c) => c.id === p.category_id);
   const chart = p.size_chart ?? (settings.size_chart as SizeChart);
-  const exchange = /^\s*\[placeholder\]/i.test(settings.exchange_policy) ? "" : String(settings.exchange_policy);
+  const exchange = published(settings.exchange_policy);
   const facts = [["Fabric", p.fabric], ["Care", p.care], ["Fit", p.fit_notes]].filter(([, value]) => value);
   const shots = p.product_images.map((i) => ({ src: photoSrc(i.storage_path), alt: photoLabel(p, i.alt) }));
+  // what search engines read about the product
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.description || undefined,
+    image: shots.length ? shots.map((s) => new URL(s.src, siteUrl).href) : undefined,
+    color: p.colour_name || undefined,
+    brand: { "@type": "Brand", name: settings.shop_name },
+    offers: {
+      "@type": "Offer",
+      url: `${siteUrl}/product/${p.slug}`,
+      price: (p.price / 100).toFixed(2),
+      priceCurrency: "INR",
+      availability: `https://schema.org/${soldOut(p) ? "OutOfStock" : "InStock"}`,
+    },
+  };
 
   return (
     <>
+      {/* "<" is escaped so no product text can close the tag */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
       <Link className="back" href={category ? shopHref({ category: category.slug }) : "/shop"}>
         ← {category ? category.name : "All kurtis"}
       </Link>
@@ -80,7 +99,10 @@ async function Details({ params }: { params: PageProps<"/product/[slug]">["param
               ))}
             </dl>
           )}
-          {exchange && <p className="note">{exchange}</p>}
+          <p className="note">
+            {exchange && `${exchange} `}
+            <Link href="/policies/refund-exchange" className="policy-link">Exchange and refund policy</Link>
+          </p>
         </div>
       </div>
     </>

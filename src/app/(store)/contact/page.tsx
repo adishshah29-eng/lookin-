@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { whatsappLink } from "@/lib/catalogue";
+import { ordersOpen } from "@/lib/server";
+import { getShop } from "@/lib/shop";
+import { Doc } from "../parts";
+
+export const metadata: Metadata = { title: "Contact · Look In", description: "How to reach Look In." };
+
+/** Shows whatever the owner has filled in under Settings, and nothing made up. */
+export default async function Contact() {
+  const { settings } = await getShop();
+  const { shop_address: address, contact_phone: phone, contact_email: email } = settings as Record<string, string>;
+  const whatsapp = whatsappLink(String(settings.whatsapp_number));
+  const instagram = String(settings.instagram_url).startsWith("https://") ? String(settings.instagram_url) : null;
+  const place = encodeURIComponent(address);
+
+  return (
+    <Doc title="Contact us">
+      {!address && !phone && !email && !whatsapp && !instagram ? (
+        <p className="note">Our contact details will be here soon.</p>
+      ) : (
+        <>
+          <p>Have your order number ready if you are asking about an order.</p>
+          <dl>
+            {whatsapp && <div><dt>WhatsApp</dt><dd><a href={whatsapp}>Message us</a></dd></div>}
+            {phone && <div><dt>Phone</dt><dd><a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></dd></div>}
+            {email && <div><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
+            {instagram && <div><dt>Instagram</dt><dd><a href={instagram}>Follow us</a></dd></div>}
+            {address && <div><dt>Shop</dt><dd className="lines-kept">{address}</dd></div>}
+          </dl>
+          {address && (
+            <>
+              <iframe className="map" title="Map showing the shop" loading="lazy" referrerPolicy="no-referrer"
+                src={`https://www.google.com/maps?q=${place}&output=embed`} />
+              <div className="buttons more">
+                <a className="btn outline" href={`https://www.google.com/maps/search/?api=1&query=${place}`}>Open in Google Maps</a>
+              </div>
+            </>
+          )}
+        </>
+      )}
+      {ordersOpen() && <p className="after"><Link href="/track">Track an order</Link></p>}
+    </Doc>
+  );
+}

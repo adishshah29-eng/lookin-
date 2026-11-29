@@ -8,6 +8,19 @@ import { Icon } from "./icons";
 
 export const Rule = () => <div className="rule" aria-hidden="true"><i /></div>;
 
+/** A page that is mostly words: About, Contact and the policies. */
+export const Doc = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <main className="doc">
+    <div className="wrap">
+      <div className="head">
+        <h1>{title}</h1>
+        <Rule />
+      </div>
+      <div className="narrow">{children}</div>
+    </div>
+  </main>
+);
+
 // the petals cut from the hero artwork, with their pixel sizes
 const PETALS = [[167, 98], [230, 88], [194, 132]];
 export const Petal = ({ n, eager }: { n: number; eager?: boolean }) => (

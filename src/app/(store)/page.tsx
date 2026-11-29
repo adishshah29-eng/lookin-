@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { SAMPLE_PRODUCTS } from "@/lib/samples";
-import { shopHref, whatsappLink } from "@/lib/catalogue";
+import { published, shopHref, whatsappLink } from "@/lib/catalogue";
 import { ordersOpen } from "@/lib/server";
 import { getShop, rupees } from "@/lib/shop";
 import { Depth } from "./depth";
@@ -51,7 +51,7 @@ export default async function Home() {
   const services = (settings.service_strip as string[]).filter(
     (s) => s && (ordersOpen() || !/track/i.test(s)) && (whatsapp || !/whatsapp/i.test(s)),
   );
-  const exchange = /^\s*\[placeholder\]/i.test(settings.exchange_policy) ? "" : settings.exchange_policy;
+  const exchange = published(settings.exchange_policy);
 
   const cod: boolean = settings.cod_enabled;
   const questions = [

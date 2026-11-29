@@ -17,6 +17,9 @@ export const LOW_STOCK = 3;
 
 export const soldOut = (p: Pick<Product, "product_variants">) => p.product_variants.every((v) => v.stock === 0);
 
+/** Text from settings as customers may see it: nothing while it is still marked "[Placeholder]". */
+export const published = (text: string) => (/^\s*\[placeholder\]/i.test(text) ? "" : text.trim());
+
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** The sizes and colours there are to filter by, in the usual order. */

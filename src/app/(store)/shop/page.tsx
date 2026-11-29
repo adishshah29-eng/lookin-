@@ -2,10 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { facets, filterProducts, shopHref, SORTS, type Filters } from "@/lib/catalogue";
-import { getShop } from "@/lib/shop";
+import { getShop, photoSrc } from "@/lib/shop";
 import { ProductCard, Rule, Soon } from "../parts";
 
-export const metadata: Metadata = { title: "All kurtis · Look In", description: "Browse every kurti by size, colour, category and price." };
+/** A shared category link previews with that category's name and its first photo. */
+export async function generateMetadata({ searchParams }: PageProps<"/shop">): Promise<Metadata> {
+  const { category } = await searchParams;
+  const { categories, products } = await getShop();
+  const chosen = categories.find((c) => c.slug === category);
+  if (!chosen) return { title: "All kurtis · Look In", description: "Browse every kurti by size, colour, category and price." };
+  const title = `${chosen.name} · Look In`;
+  const description = `${chosen.name} at Look In: choose by size, colour and price.`;
+  const photo = products.find((p) => p.category_id === chosen.id && p.product_images.length)?.product_images[0];
+  return {
+    title,
+    description,
+    // without a photo the shop's own share picture stays
+    ...(photo && {
+      openGraph: { title, description, siteName: "Look In", type: "website", images: [photoSrc(photo.storage_path)] },
+    }),
+  };
+}
 
 export default function Shop({ searchParams }: PageProps<"/shop">) {
   return (

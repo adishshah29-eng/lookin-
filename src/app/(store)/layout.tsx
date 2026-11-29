@@ -13,6 +13,13 @@ const LINKS = [
   ["/#questions", "Questions"],
 ];
 
+const POLICIES = [
+  ["terms", "Terms"],
+  ["privacy", "Privacy"],
+  ["refund-exchange", "Exchange and refunds"],
+  ["shipping", "Shipping"],
+];
+
 /** Header and footer for every shop page. */
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const shop = await getShop();
@@ -60,9 +67,16 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               {links.map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
               <Link href="/size-guide">Size guide</Link>
               {ordersOpen() && <Link href="/track">Track your order</Link>}
+              <Link href="/about">About us</Link>
+              <Link href="/contact">Contact</Link>
             </div>
           </div>
-          <p className="legal">© 2026 {name}</p>
+          <div className="legal">
+            <p>© 2026 {name}</p>
+            <ul>
+              {POLICIES.map(([page, text]) => <li key={page}><Link href={`/policies/${page}`}>{text}</Link></li>)}
+            </ul>
+          </div>
         </div>
       </footer>
     </>
