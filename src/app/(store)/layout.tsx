@@ -11,6 +11,7 @@ import "./store.css";
 const LINKS = [
   ["/#new", "New arrivals"],
   ["/shop", "Shop"],
+  ["/blog", "Blog"],
   ["/#categories", "Categories"],
   ["/#fabric", "Fabric guide"],
   ["/#questions", "Questions"],
@@ -30,7 +31,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const name: string = settings.shop_name;
   // the home page's services bar already says these, so an announcement repeating them stays hidden
   const announcement = /exchange|\bcod\b|cash on delivery/i.test(settings.announcement_text) ? "" : settings.announcement_text;
-  const links = LINKS.filter(([href]) => href !== "/#categories" || categories.some((c) => c.show_on_home));
+  // a link appears only when there is something behind it
+  const links = LINKS.filter(([href]) =>
+    (href !== "/#categories" || categories.some((c) => c.show_on_home)) && (href !== "/blog" || posts.length > 0));
 
   return (
     <>
@@ -69,7 +72,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             </div>
             <div>
               <h2>Shop</h2>
-              {links.filter(([href]) => href !== "/#questions").map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
+              {links.filter(([href]) => href !== "/#questions" && href !== "/blog").map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
               <Link href="/size-guide">Size guide</Link>
               {posts.length > 0 && <Link href="/blog">Kurti guides</Link>}
             </div>

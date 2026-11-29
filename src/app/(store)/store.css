@@ -59,6 +59,8 @@ nav .mark{font-size:24px}
 nav .bar > ul{grid-column:1/-1;overflow-x:auto;justify-content:space-between;gap:10px;border-top:1px solid var(--line)}
 nav .bar > ul a{font-size:12px}
 }
+/* six links do not fit a phone: Questions stays in the footer */
+@media(max-width:480px){nav .bar > ul li:has(> a[href="/#questions"]){display:none}}
 
 /* hero: headline and button, then five columns of cards, between layers of silk, petals and lotus */
 .hero{position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:center;text-align:center;
