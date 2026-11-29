@@ -21,6 +21,8 @@ export async function lookupOrder(_: LookupState, form: FormData): Promise<Looku
   if (await rateLimit("lookup", 20)) return { error: "Too many tries. Please wait a few minutes." };
   const parsed = lookupInput.safeParse({ number: form.get("number"), phone: form.get("phone") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  // someone who knows a customer's number could otherwise try order numbers until one matches
+  if (await rateLimit("lookup-phone", 15, 1440, parsed.data.phone)) return { error: "Too many tries. Please wait a few minutes." };
 
   const { data: o, error } = await serviceDb()
     .from("orders")

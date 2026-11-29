@@ -17,6 +17,8 @@ type Props = {
   product?: EditableProduct;
   categories: { id: string; name: string }[];
   defaultChart: SizeChart;
+  /** the photos card, once the product exists */
+  media?: React.ReactNode;
 };
 
 type Size = { key: string; id?: string; size: string; stock: string; was?: number };
@@ -24,7 +26,7 @@ type Size = { key: string; id?: string; size: string; stock: string; was?: numbe
 // blank stays blank; anything that isn't a number is sent as typed, so the server can refuse it
 const measure = (typed = "") => (typed.trim() === "" ? null : Number.isFinite(Number(typed)) ? Number(typed) : typed);
 
-export function ProductForm({ action, product, categories, defaultChart }: Props) {
+export function ProductForm({ action, product, categories, defaultChart, media }: Props) {
   const next = useRef(0);
   const newKey = () => `added-${next.current++}`;
 
@@ -62,34 +64,30 @@ export function ProductForm({ action, product, categories, defaultChart }: Props
       <input type="hidden" name="variants" value={JSON.stringify(variants)} />
       <input type="hidden" name="size_chart" value={ownChart ? JSON.stringify(chart) : ""} />
 
+      {/* as in Shopify: what the product is on the left, how it is filed on the right */}
+      <div className="layout">
+      <div>
+      <section className="card grid gap-4">
+        <label className="field">Title<input name="name" defaultValue={product?.name} required maxLength={120} /></label>
+        <label className="field">Description<textarea name="description" rows={5} defaultValue={product?.description} maxLength={4000} /></label>
+      </section>
+
+      {media ?? (
+        <section className="card grid gap-2">
+          <h2>Media</h2>
+          <p className="hint">Save the product first, then add photos here.</p>
+        </section>
+      )}
+
       <section className="card grid gap-4">
         <h2>Details</h2>
-        <label className="field">Name<input name="name" defaultValue={product?.name} required maxLength={120} /></label>
-        <label className="field">
-          Category
-          <select name="category_id" defaultValue={product?.category_id ?? ""}>
-            <option value="">No category</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
-        <label className="field">Colour name<input name="colour_name" defaultValue={product?.colour_name} maxLength={60} /></label>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="check"><input type="checkbox" name="swatch" defaultChecked={product ? Boolean(product.colour_hex) : true} />Show a colour dot</label>
-          <input type="color" name="colour_hex" defaultValue={product?.colour_hex ?? "#8a1230"} aria-label="Colour of the dot" />
-        </div>
-        <label className="field">Description<textarea name="description" rows={4} defaultValue={product?.description} maxLength={4000} /></label>
         <label className="field">Fabric<input name="fabric" defaultValue={product?.fabric} maxLength={200} /></label>
         <label className="field">Care instructions<textarea name="care" rows={2} defaultValue={product?.care} maxLength={1000} /></label>
         <label className="field">Fit notes<textarea name="fit_notes" rows={2} defaultValue={product?.fit_notes} maxLength={1000} /></label>
-        <label className="field">
-          Web address
-          <input name="slug" defaultValue={product?.slug} maxLength={80} autoCapitalize="none" />
-          <span className="hint">Leave empty to make it from the name.</span>
-        </label>
       </section>
 
       <section className="card grid gap-4">
-        <h2>Price</h2>
+        <h2>Pricing</h2>
         <div className="grid grid-cols-2 gap-3">
           <label className="field">Price (₹)<input name="price" inputMode="decimal" required defaultValue={product ? product.price / 100 : ""} /></label>
           <label className="field">Original price (₹)<input name="compare_at_price" inputMode="decimal" defaultValue={product?.compare_at_price ? product.compare_at_price / 100 : ""} /></label>
@@ -100,6 +98,7 @@ export function ProductForm({ action, product, categories, defaultChart }: Props
 
       <section className="card grid gap-3">
         <h2>Sizes and stock</h2>
+        <p className="hint">Each size is a variant with its own stock.</p>
         {sizes.map((s, i) => (
           <div key={s.key} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
             <label className="field">Size<input value={s.size} maxLength={20} onChange={(e) => setSize(s.key, { size: e.target.value })} /></label>
@@ -160,12 +159,45 @@ export function ProductForm({ action, product, categories, defaultChart }: Props
         )}
       </section>
 
-      <section className="card">
-        <label className="check"><input type="checkbox" name="is_active" defaultChecked={product?.is_active ?? true} />Show in the shop</label>
-        <p className="hint">Untick to hide it. Hidden products stay in past orders.</p>
+      </div>
+
+      <div>
+      <section className="card grid gap-2">
+        <h2>Status</h2>
+        <select name="is_active" defaultValue={product?.is_active === false ? "" : "on"} aria-label="Status">
+          <option value="on">Active</option>
+          <option value="">Draft</option>
+        </select>
+        <p className="hint">Draft hides it from the shop. It stays in past orders.</p>
       </section>
 
-      <button className="button">{product ? "Save changes" : "Save, then add photos"}</button>
+      <section className="card grid gap-4">
+        <h2>Product organisation</h2>
+        <label className="field">
+          Category
+          <select name="category_id" defaultValue={product?.category_id ?? ""}>
+            <option value="">No category</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+        <label className="field">Colour name<input name="colour_name" defaultValue={product?.colour_name} maxLength={60} /></label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="check"><input type="checkbox" name="swatch" defaultChecked={product ? Boolean(product.colour_hex) : true} />Show a colour dot</label>
+          <input type="color" name="colour_hex" defaultValue={product?.colour_hex ?? "#8a1230"} aria-label="Colour of the dot" />
+        </div>
+      </section>
+
+      <section className="card grid gap-2">
+        <h2>Web address</h2>
+        <input name="slug" defaultValue={product?.slug} maxLength={80} autoCapitalize="none" aria-label="Web address" />
+        <p className="hint">Leave empty to make it from the title.</p>
+      </section>
+      </div>
+      </div>
+
+      <div className="flex justify-end border-t border-[#e1e1e1] pt-4">
+        <button className="button">{product ? "Save" : "Save, then add photos"}</button>
+      </div>
     </ActionForm>
   );
 }

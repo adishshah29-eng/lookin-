@@ -96,6 +96,10 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [ ] Every open item in [ASK.md](ASK.md) answered
 - [ ] Supabase secret key replaced with a new one (it was shared in chat)
 - [ ] The 11 demo products hidden or replaced (web photos without confirmed permission, made-up prices, stock and fabrics)
+- [x] Limits that hold on Vercel: cash orders (4 pieces, 3 per visitor an hour, 25 a day in all), order lookups (15 a day per phone), checkout tries (stored in the database)
+- [x] Limits migration applied to the real Supabase and checked (2026-11-29)
+- [x] Daily keep-alive so the free Supabase project never pauses (`/api/keepalive`, `vercel.json` cron; runs once deployed)
+- [x] Admin laid out like the Shopify admin: top bar with search, sidebar, index tables, two-column order and product pages
 
 ## After v1
 - [ ] `tdd-build-break-fix` pass: tests, adversarial QA, security review, fixes
@@ -123,4 +127,5 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-29 | M6 pages built: policies, About, Contact, sitemap, robots, product structured data. |
 | 2026-11-29 | Lighthouse measured; all results at or above the 85 target. |
 | 2026-11-29 | 11 demo products added to the live shop: details through the admin, photos by a one-off script. The admin's own photo upload is still untried on the real database. |
+| 2026-11-29 | Three loopholes closed (fake cash orders, weak limits, sleeping database) and the admin redesigned like Shopify's. Not yet committed. |
 | 2026-11-29 | Hero filled from the demo products; three AI-made pictures (ChatGPT, owner's request) in the ordering and fabric sections; photos fixed on the local site. |

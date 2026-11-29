@@ -22,6 +22,9 @@ assert.match(cart([["__proto__", 1]]).problem, /No longer available/);
 assert.equal(cart([["gone", 1]]).total, 0);
 assert.match(cart([["a", 1], ["b", 1]]).codBlock, /not available for/);
 assert.match(cart([["a", 1]], { ...rules, codEnabled: false }).codBlock, /right now/);
+const many = { ...variants, c: v(1000, 10) };
+assert.equal(priceCart([{ variantId: "c", qty: 4 }], many, rules).codBlock, "");
+assert.match(priceCart([{ variantId: "c", qty: 3 }, { variantId: "a", qty: 2 }], many, rules).codBlock, /up to 4 pieces/);
 assert.equal(cart([]).problem, "Your cart is empty.");
 
 const id = "00000000-0000-4000-8000-000000000001";

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { signOut } from "../../actions";
+import { PageHead } from "../page-head";
 import { SettingsForm, type SettingsValues } from "./form";
 
 export default async function Settings({ searchParams }: PageProps<"/admin/settings">) {
@@ -15,11 +16,10 @@ export default async function Settings({ searchParams }: PageProps<"/admin/setti
   const values = { ...shop.data, ...alerts.data } as SettingsValues;
 
   return (
-    <div className="grid gap-4">
-      <h1>Settings</h1>
-      {saved && <p role="status" className="ok">Saved.</p>}
+    <>
+      <PageHead title="Settings" sub={saved && <span role="status" className="ok">Saved.</span>} />
       {/* the phone's tab bar has room for four, so the rest is here too */}
-      <div className="flex flex-wrap gap-2 min-[800px]:hidden">
+      <div className="mb-4 flex flex-wrap gap-2 min-[800px]:hidden">
         <Link href="/admin/categories" className="ghost">Categories</Link>
         {/* a full page load, so the shop's and the admin's styles never mix */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -28,6 +28,6 @@ export default async function Settings({ searchParams }: PageProps<"/admin/setti
       </div>
       {/* a new key after each save, so the form shows what was stored */}
       <SettingsForm key={String(saved ?? "")} values={values} />
-    </div>
+    </>
   );
 }

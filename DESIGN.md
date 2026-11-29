@@ -24,7 +24,7 @@ rounded:
 
 Source: the theme board, [docs/brand/theme-board.webp](docs/brand/theme-board.webp) (given 2026-11-29).
 Mood: elegant, feminine, timeless, festive. Tokens live at the top of `src/app/(store)/store.css`.
-The admin (`/admin`) keeps its own plain colours and only shares the two typefaces.
+The admin (`/admin`) follows the Shopify admin's layout instead (owner's request, 2026-11-29): dark top bar with order search, grey sidebar, white cards on light grey, black primary buttons, Shopify's badge colours, system font. Only the LOOK IN wordmark keeps Playfair Display.
 
 ## Colour
 - Ivory is the page; champagne and blush own whole sections (strip, featured piece, services, footer).

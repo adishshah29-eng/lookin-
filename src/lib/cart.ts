@@ -4,6 +4,8 @@ export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-
 
 export const MAX_QTY = 10;
 export const MAX_LINES = 20;
+/** A cash order holds stock without any payment, so one can only hold a few pieces. */
+export const MAX_COD_PIECES = 4;
 
 /** What the browser keeps: which size of which kurti, and how many. */
 export type CartItem = { variantId: string; qty: number };
@@ -38,6 +40,7 @@ export function priceCart(items: CartItem[], variants: Record<string, CartVarian
   const shipping = subtotal ? shippingFor(subtotal, rules) : 0;
   const bad = lines.find((l) => l.note);
   const noCod = available.find((l) => !l.variant!.cod);
+  const pieces = available.reduce((sum, l) => sum + l.qty, 0);
   return {
     lines,
     subtotal,
@@ -48,6 +51,7 @@ export function priceCart(items: CartItem[], variants: Record<string, CartVarian
       : "",
     codBlock: !rules.codEnabled ? "Cash on delivery is not available right now."
       : noCod ? `Cash on delivery is not available for “${noCod.variant!.name}”.`
+      : pieces > MAX_COD_PIECES ? `Cash on delivery is for up to ${MAX_COD_PIECES} pieces. Pay online for more.`
       : "",
   };
 }

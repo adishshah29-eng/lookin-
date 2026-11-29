@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { imageUrl } from "@/lib/shop";
+import { PageHead } from "../../page-head";
 import { saveProduct } from "../actions";
 import { formOptions } from "../form-options";
 import { ProductForm, type EditableProduct } from "../product-form";
@@ -27,17 +27,19 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
   if (!product) notFound();
 
   return (
-    <div className="grid gap-4">
-      <Link href="/admin/products" className="hint flex min-h-11 items-center justify-self-start">← Products</Link>
-      <h1>{product.name}</h1>
-      {saved && <p role="status" className="ok">{saved === "new" ? "Saved. Now add photos." : "Saved."}</p>}
-      <Photos
-        productId={id}
-        name={product.name}
-        photos={(product.product_images as { id: string; storage_path: string }[]).map((p) => ({ id: p.id, url: imageUrl(p.storage_path) }))}
-      />
+    <>
+      <PageHead title={product.name} back={["/admin/products", "Products"]}
+        badges={<span className={`badge ${product.is_active ? "success" : ""}`}>{product.is_active ? "Active" : "Draft"}</span>}
+        sub={saved && <span role="status" className="ok">{saved === "new" ? "Saved. Now add photos." : "Saved."}</span>} />
       {/* a new key after each save, so the form picks up the stored sizes */}
-      <ProductForm key={product.updated_at} action={saveProduct.bind(null, id)} product={product as EditableProduct} {...options} />
-    </div>
+      <ProductForm key={product.updated_at} action={saveProduct.bind(null, id)} product={product as EditableProduct} {...options}
+        media={
+          <Photos
+            productId={id}
+            name={product.name}
+            photos={(product.product_images as { id: string; storage_path: string }[]).map((p) => ({ id: p.id, url: imageUrl(p.storage_path) }))}
+          />
+        } />
+    </>
   );
 }

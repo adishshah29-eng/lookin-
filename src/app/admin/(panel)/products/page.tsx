@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { imageUrl, rupees } from "@/lib/shop";
 import { ActionForm } from "../../action-form";
+import { PageHead } from "../page-head";
 import { setActive } from "./actions";
 
 export default async function Products() {
@@ -16,38 +17,44 @@ export default async function Products() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <h1>Products</h1>
-        <Link href="/admin/products/new" className="button">Add product</Link>
+      <PageHead title="Products" actions={<Link href="/admin/products/new" className="button">Add product</Link>} />
+      <div className="card flush">
+        {products.length === 0 ? (
+          <p className="hint p-4">No products yet. Tap “Add product” to add your first kurti.</p>
+        ) : (
+          <>
+            <div className="index-head products-grid" aria-hidden="true">
+              <span /><span>Product</span><span>Status</span><span>Inventory</span><span className="money">Price</span><span>Shown</span>
+            </div>
+            <ul className="index">
+              {products.map((p) => {
+                const stock = p.product_variants.reduce((sum, v) => sum + v.stock, 0);
+                const sizes = p.product_variants.length;
+                const photo = p.product_images[0]?.storage_path;
+                return (
+                  <li key={p.id}>
+                    <div className="index-row products-grid">
+                      <span className="thumb pic">{photo ? <Image src={imageUrl(photo)} alt="" fill sizes="40px" /> : "No photo"}</span>
+                      <Link href={`/admin/products/${p.id}`} className="cover name num truncate">{p.name}</Link>
+                      <span className="meta">
+                        <span><span className={`badge ${p.is_active ? "success" : ""}`}>{p.is_active ? "Active" : "Draft"}</span></span>
+                        <span className={stock ? "hint" : "error"}>{stock ? `${stock} in stock for ${sizes} ${sizes === 1 ? "size" : "sizes"}` : "Sold out"}</span>
+                        <span className="money hint">{rupees(p.price)}</span>
+                      </span>
+                      <ActionForm action={setActive.bind(null, p.id, !p.is_active)} className="above switch-cell">
+                        <button role="switch" aria-checked={p.is_active} aria-label={`Show ${p.name} in the shop`}
+                          className="grid min-h-[var(--h)] min-w-11 cursor-pointer place-items-center">
+                          <span className="switch" aria-hidden="true" />
+                        </button>
+                      </ActionForm>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
       </div>
-      {products.length === 0 && <p className="card mt-4">No products yet. Tap “Add product” to add your first kurti.</p>}
-      <ul className="mt-4 grid gap-2">
-        {products.map((p) => {
-          const stock = p.product_variants.reduce((sum, v) => sum + v.stock, 0);
-          const photo = p.product_images[0]?.storage_path;
-          return (
-            <li key={p.id} className="card flex items-center gap-3 !p-3">
-              <Link href={`/admin/products/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="thumb">
-                  {photo ? <Image src={imageUrl(photo)} alt="" fill sizes="64px" /> : "No photo"}
-                </span>
-                <span className="min-w-0">
-                  <b className="block truncate">{p.name}</b>
-                  <span className="hint block">{[rupees(p.price), p.colour_name].filter(Boolean).join(" · ")}</span>
-                  <span className={stock ? "hint block" : "error block text-[13px]"}>{stock ? `${stock} in stock` : "Sold out"}</span>
-                </span>
-              </Link>
-              <ActionForm action={setActive.bind(null, p.id, !p.is_active)}>
-                <button role="switch" aria-checked={p.is_active} aria-label={`Show ${p.name} in the shop`}
-                  className="grid min-h-11 min-w-14 cursor-pointer justify-items-center gap-1 content-center">
-                  <span className="switch" aria-hidden="true" />
-                  <span className="hint text-[11px]" aria-hidden="true">{p.is_active ? "Shown" : "Hidden"}</span>
-                </button>
-              </ActionForm>
-            </li>
-          );
-        })}
-      </ul>
     </>
   );
 }

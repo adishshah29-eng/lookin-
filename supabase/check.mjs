@@ -70,6 +70,14 @@ assert.equal(await confirm(late, "pay_2"), false);
 assert.equal((await order(late)).needs_attention, "paid_after_cancel");
 assert.equal(await stock(), 1);
 
+// limits: counted until the limit, then refused; separate per key; run as the server key, as the shop does
+await db.exec("set role service_role");
+const hit = async (key) => (await one(`select hit_limit('${key}', 2, interval '1 hour') as over`)).over;
+assert.deepEqual([await hit("lookup:a"), await hit("lookup:a"), await hit("lookup:a"), await hit("lookup:b")], [false, false, true, false]);
+await db.exec("reset role; update rate_hits set at = now() - interval '2 hours' where key = 'lookup:a'; set role service_role");
+assert.equal(await hit("lookup:a"), false); // an old try no longer counts
+await db.exec("reset role");
+
 // a visitor sees active products only, and nothing private
 await db.exec("set role anon");
 assert.equal((await db.query("select * from products")).rows.length, 1);
@@ -79,6 +87,8 @@ for (const sql of [
   "select * from order_items",
   "select * from private_settings",
   "select * from admin_users",
+  "select * from rate_hits",
+  "select hit_limit('x', 1, interval '1 hour')",
   "select is_admin()",
   "update products set price = 1",
   `select confirm_order('${late}', 'x')`,

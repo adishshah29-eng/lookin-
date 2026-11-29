@@ -62,7 +62,7 @@ export function Photos({ productId, name, photos }: { productId: string; name: s
 
   return (
     <section className="card grid gap-3" aria-busy={busy}>
-      <h2>Photos</h2>
+      <h2>Media</h2>
       {photos.length === 0 && <p className="hint">No photos yet. The first one you add is the main photo.</p>}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {photos.map((p, i) => (

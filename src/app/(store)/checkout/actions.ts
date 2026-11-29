@@ -13,6 +13,9 @@ export type PlaceResult = { error: string } | { placed: Placed } | { pay: Paymen
 const TRY_AGAIN = { error: "Something went wrong on our side. Please try again in a minute." };
 
 const ORDERS_PER_PHONE_PER_HOUR = 5;
+const COD_PER_VISITOR_PER_HOUR = 3;
+// shortcut: generous for a few orders a month; raise it before a big sale or launch post
+const COD_PER_DAY = 25;
 
 /** Creates an order from the cart. Prices, stock and rules all come from the database, never from the browser. */
 export async function placeOrder(input: unknown): Promise<PlaceResult> {
@@ -56,6 +59,10 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
     return { error: cart.problem || "A price or the shipping fee has changed. Check the new total and try again." };
   }
   if (paymentMethod === "cod" && cart.codBlock) return { error: cart.codBlock };
+  // cash orders take stock with no payment, so fake ones could empty the shop: few per visitor, few per day in all
+  if (paymentMethod === "cod" && ((await rateLimit("cod", COD_PER_VISITOR_PER_HOUR, 60)) || (await rateLimit("cod", COD_PER_DAY, 1440, "shop")))) {
+    return { error: "Cash on delivery isn’t available right now. Please pay online, or try again later." };
+  }
 
   const lastHour = await db.from("orders").select("id").eq("phone", customer.phone)
     .gte("created_at", new Date(Date.now() - 3_600_000).toISOString());

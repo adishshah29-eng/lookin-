@@ -1,5 +1,6 @@
 // Ordering on the server: the database with full rights, Razorpay and the owner's alert. Never import in a client component.
 import "server-only";
+import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { rupees } from "./cart";
@@ -8,16 +9,18 @@ import { siteUrl } from "./shop";
 /** Orders are only taken when this is switched on (CHECKOUT_OPEN=yes). Until then the shop has no cart. */
 export const ordersOpen = () => process.env.CHECKOUT_OPEN === "yes";
 
-// shortcut: counted per server instance, so it only slows a flood down; checkout also limits orders per phone in the database
-const recent = new Map<string, number[]>();
-/** True once this visitor has made more than `max` tries at `what` in ten minutes. */
-export async function rateLimit(what: string, max: number) {
-  const key = `${what}:${(await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown"}`;
-  const now = Date.now();
-  const hits = (recent.get(key) ?? []).filter((t) => now - t < 600_000);
-  recent.set(key, [...hits, now]);
-  if (recent.size > 5000) recent.clear();
-  return hits.length >= max;
+/**
+ * True once `who` (this visitor's IP unless named) has made `max` tries at `what` within `minutes`.
+ * Counted in the database, so the limit holds however many servers answer.
+ */
+export async function rateLimit(what: string, max: number, minutes = 10, who?: string) {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  // a keyed hash: the IP itself is never stored
+  const id = who ?? createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").update(ip).digest("hex").slice(0, 32);
+  const { data, error } = await serviceDb().rpc("hit_limit", { p_key: `${what}:${id}`, p_max: max, p_window: `${minutes} minutes` });
+  // a database hiccup must not stop real customers
+  if (error) console.error("rate limit not checked", error.message);
+  return data === true;
 }
 
 /** Bypasses Row Level Security: orders can't be read or written any other way. */

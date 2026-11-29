@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { rupees } from "@/lib/cart";
 import { monthStart } from "@/lib/orders";
-import { ORDER_ROW, OrderRow, type OrderRowData } from "./orders/row";
+import { ORDER_ROW, OrderList, type OrderRowData } from "./orders/row";
+import { PageHead } from "./page-head";
 
 const LOW = 2;
 
@@ -24,43 +25,49 @@ export default async function Dashboard() {
   const orders = month.data!.filter((o) => o.status !== "pending_payment" && o.status !== "cancelled").length;
   // money in hand: paid online or cash collected
   const revenue = month.data!.filter((o) => o.payment_status === "paid" || o.payment_status === "cod_collected").reduce((sum, o) => sum + o.total, 0);
-  const toShip = open.data as OrderRowData[];
+  const toShip = open.data as unknown as OrderRowData[];
   // flagged orders first, each order once
-  const action = [...new Map([...(flagged.data as OrderRowData[]), ...toShip].map((o) => [o.id, o])).values()];
+  const action = [...new Map([...(flagged.data as unknown as OrderRowData[]), ...toShip].map((o) => [o.id, o])).values()];
   const low = products.data!
     .map((p) => ({ ...p, sizes: p.product_variants.filter((v) => v.stock <= LOW) }))
     .filter((p) => p.sizes.length);
 
   return (
-    <div className="grid gap-4">
-      <h1>Dashboard</h1>
-      <dl className="grid grid-cols-3 gap-2">
-        {[["Orders this month", orders], ["Money received this month", rupees(revenue)], ["Still to ship", toShip.length]].map(([label, value]) => (
-          <div key={label} className="card flex flex-col-reverse justify-end gap-1 !p-3">
-            <dt className="hint">{label}</dt>
-            <dd className="text-[22px] font-bold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+    <>
+      <PageHead title="Home" />
+      <div className="grid gap-4">
+        <dl className="card metrics">
+          {[["Orders this month", orders], ["Money received this month", rupees(revenue)], ["Still to ship", toShip.length]].map(([label, value]) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
 
-      <h2>Needs action</h2>
-      {action.length === 0 && <p className="card">Nothing waiting. New orders show here.</p>}
-      <ul className="grid gap-2">
-        {action.map((o) => <OrderRow key={o.id} order={o} />)}
-      </ul>
+        <section className="card flush">
+          <h2 className="px-4 pt-4 pb-3">Needs action</h2>
+          <OrderList orders={action} empty="Nothing waiting. New orders show here." />
+        </section>
 
-      <h2>Low stock</h2>
-      {low.length === 0 && <p className="card">Every size of every shown product has more than {LOW} left.</p>}
-      <ul className="grid gap-2">
-        {low.map((p) => (
-          <li key={p.id} className="card !p-0">
-            <Link href={`/admin/products/${p.id}`} className="block p-3">
-              <b className="block">{p.name}</b>
-              <span className="hint">{p.sizes.map((v) => `${v.size}: ${v.stock || "sold out"}`).join(" · ")}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+        <section className="card flush">
+          <h2 className="px-4 pt-4 pb-3">Low stock</h2>
+          {low.length === 0 ? (
+            <p className="hint px-4 pb-4">Every size of every shown product has more than {LOW} left.</p>
+          ) : (
+            <ul className="index">
+              {low.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/admin/products/${p.id}`} className="index-row grid-cols-[minmax(0,1fr)_auto]">
+                    <span className="num truncate">{p.name}</span>
+                    <span className="hint">{p.sizes.map((v) => `${v.size}: ${v.stock || "sold out"}`).join(" · ")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

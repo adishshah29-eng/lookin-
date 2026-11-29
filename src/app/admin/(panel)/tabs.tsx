@@ -2,31 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "../actions";
+import { AdminIcon } from "./icons";
 
-// the first four are the phone's tab bar; "wide" ones show in the sidebar only (Settings links to them)
+// on a phone only the four with an icon show, along the bottom; the sidebar also shows the rest
 const TABS = [
-  ["/admin", "Dashboard"],
-  ["/admin/orders", "Orders"],
-  ["/admin/products", "Products"],
-  ["/admin/settings", "Settings"],
-  ["/admin/categories", "Categories", "wide"],
-];
+  ["/admin", "Home", "home"],
+  ["/admin/orders", "Orders", "orders"],
+  ["/admin/products", "Products", "products"],
+  ["/admin/categories", "Categories", null],
+  ["gap"],
+  ["/", "View shop", "view"],
+  ["/admin/settings", "Settings", "settings"],
+] as const;
 
 export function Tabs() {
   const path = usePathname();
   return (
     <nav className="tabs" aria-label="Admin">
-      {TABS.map(([href, text, wide]) => {
-        const here = href === "/admin" ? path === href : path.startsWith(href);
-        return <Link key={href} href={href} className={wide} aria-current={here ? "page" : undefined}>{text}</Link>;
+      {TABS.map((tab) => {
+        if (tab.length === 1) return <span key="gap" className="gap" />;
+        const [href, text, icon] = tab;
+        const here = href === "/admin" ? path === href : path.startsWith(href) && href !== "/";
+        const className = !icon ? "sub" : href === "/" ? "wide" : undefined;
+        // a full page load for the shop, so the shop's and the admin's styles never mix
+        if (href === "/") return <a key={href} href={href} className={className}><AdminIcon name="view" />{text}</a>;
+        return (
+          <Link key={href} href={href} className={className} aria-current={here ? "page" : undefined}>
+            {icon && <AdminIcon name={icon} />}{text}
+          </Link>
+        );
       })}
-      {/* a full page load, so the shop's and the admin's styles never mix */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/" className="wide">View shop</a>
-      <form action={signOut} className="wide">
-        <button>Sign out</button>
-      </form>
     </nav>
   );
 }

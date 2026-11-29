@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin";
 import { ActionForm } from "../../action-form";
+import { PageHead } from "../page-head";
 import { addCategory, deleteCategory, moveCategory, saveCategory } from "./actions";
 
 export default async function Categories() {
@@ -13,8 +14,8 @@ export default async function Categories() {
 
   return (
     <div className="grid gap-4">
-      <h1>Categories</h1>
-      <p className="hint">The shop lists them in this order. Up to 3 can show on the home page.</p>
+      <PageHead title="Categories" sub="The shop lists them in this order. Up to 3 can show on the home page." />
+
       <ul className="grid gap-2">
         {categories.map((c, i) => {
           const count = (c.products as unknown as { count: number }[])[0]?.count ?? 0;

@@ -84,29 +84,33 @@ export function SettingsForm({ values: v }: { values: SettingsValues }) {
   );
   return (
     <ActionForm action={saveSettings} className="grid gap-4">
-      <section className="card grid gap-3">
-        <h2>Shop details</h2>
+      <section className="annotated">
+        <div><h2>Shop details</h2><p className="hint">How customers reach you. The WhatsApp number turns on the WhatsApp buttons.</p></div>
+        <div className="card grid gap-3">
         {field("shop_name", "Shop name", 60)}
         {field("whatsapp_number", "WhatsApp number", 16, "tel")}
-        <p className="hint">Turns on the “Ask on WhatsApp” buttons.</p>
         {field("contact_phone", "Contact phone", 16, "tel")}
         {field("contact_email", "Contact email", 120, "email")}
         <label className="field">Shop address<textarea name="shop_address" rows={2} defaultValue={v.shop_address} maxLength={300} /></label>
         {field("instagram_url", "Instagram link", 200, "url")}
+        </div>
       </section>
 
-      <section className="card grid gap-3">
-        <h2>Shipping and payment</h2>
+      <section className="annotated">
+        <div><h2>Shipping and payment</h2><p className="hint">What checkout charges, and whether cash on delivery is offered.</p></div>
+        <div className="card grid gap-3">
         <div className="grid grid-cols-2 gap-3">
           <label className="field">Shipping fee (₹)<input name="shipping_fee" inputMode="decimal" required defaultValue={v.shipping_fee / 100} /></label>
           <label className="field">Free shipping from (₹)<input name="free_shipping_threshold" inputMode="decimal" defaultValue={v.free_shipping_threshold ? v.free_shipping_threshold / 100 : ""} /></label>
         </div>
         <p className="hint">Leave “free shipping from” empty if shipping is never free.</p>
         <label className="check"><input type="checkbox" name="cod_enabled" defaultChecked={v.cod_enabled} />Cash on delivery (for products that allow it)</label>
+        </div>
       </section>
 
-      <section className="card grid gap-3">
-        <h2>Words on the site</h2>
+      <section className="annotated">
+        <div><h2>Words on the site</h2><p className="hint">The announcement bar, the service lines and the exchange policy.</p></div>
+        <div className="card grid gap-3">
         {field("announcement_text", "Announcement bar", 120)}
         <p className="hint">Leave empty to hide it. It also stays hidden while it only repeats “exchange” or “cash on delivery”.</p>
         {[0, 1, 2, 3].map((i) => (
@@ -114,21 +118,26 @@ export function SettingsForm({ values: v }: { values: SettingsValues }) {
         ))}
         <label className="field">Exchange and return policy<textarea name="exchange_policy" rows={4} defaultValue={v.exchange_policy} maxLength={1500} /></label>
         <p className="hint">Text starting with “[Placeholder]” isn’t shown to customers.</p>
+        </div>
       </section>
 
-      <section className="card grid gap-3">
-        <h2>Standard size chart</h2>
+      <section className="annotated">
+        <div><h2>Standard size chart</h2><p className="hint">Used by every product that has no chart of its own.</p></div>
+        <div className="card grid gap-3">
         <ChartEditor start={v.size_chart} />
+        </div>
       </section>
 
-      <section className="card grid gap-3">
-        <h2>Order alerts</h2>
+      <section className="annotated">
+        <div><h2>Order alerts</h2><p className="hint">An email to you for each new order.</p></div>
+        <div className="card grid gap-3">
         <label className="check"><input type="checkbox" name="order_alerts_enabled" defaultChecked={v.order_alerts_enabled} />Email me about each new order</label>
         {field("alert_email", "Send alerts to", 120, "email")}
         <p className="hint">Emails are sent only once the email service key is set up.</p>
+        </div>
       </section>
 
-      <button className="button">Save settings</button>
+      <div className="flex justify-end border-t border-[#e1e1e1] pt-4"><button className="button">Save settings</button></div>
     </ActionForm>
   );
 }
