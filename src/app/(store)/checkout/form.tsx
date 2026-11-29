@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
-import { useState, useTransition } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
 import { priceCart, rupees, STATES } from "@/lib/cart";
 import { Lines, Totals, type CartData } from "../cart/lines";
 import { clearCart, useCart, useInBrowser } from "../cart/store";
 import { Icon } from "../icons";
+import { phoneKey } from "../track/lookup";
+import { tidyPhone } from "@/lib/phone";
 import { confirmPayment, placeOrder, type Payment, type Placed } from "./actions";
 
 type Razorpay = new (options: Record<string, unknown>) => { open: () => void };
@@ -31,23 +33,28 @@ function loadRazorpay() {
 
 const CHECK_CONNECTION = "That did not go through. Check your connection and try again.";
 
-export function CheckoutForm({ data, online, whatsapp }: { data: CartData; online: boolean; whatsapp: string | null }) {
+export function CheckoutForm({ data, online }: { data: CartData; online: boolean }) {
+  const router = useRouter();
   const items = useCart();
   const ready = useInBrowser();
   const cart = priceCart(items, data.variants, data.rules);
   const [chosen, setChosen] = useState<"online" | "cod">("online");
   const [error, setError] = useState("");
-  const [placed, setPlaced] = useState<Placed>();
+  const phone = useRef("");
   const [busy, startTransition] = useTransition();
 
   const allowed = { online, cod: !cart.codBlock };
   const method = allowed[chosen] ? chosen : allowed.online ? "online" : allowed.cod ? "cod" : null;
 
   const done = (order: Placed) => {
-    setPlaced(order);
     setError("");
+    try {
+      sessionStorage.setItem(phoneKey(order.orderNumber), tidyPhone(phone.current));
+    } catch {
+      // the order page then asks for the number
+    }
+    router.push(`/order/${order.orderNumber}`);
     clearCart();
-    window.scrollTo({ top: 0 });
   };
 
   async function pay(payment: Payment) {
@@ -83,6 +90,7 @@ export function CheckoutForm({ data, online, whatsapp }: { data: CartData; onlin
     const customer = Object.fromEntries(
       ["name", "phone", "email", "address1", "address2", "city", "state", "pincode", "notes"].map((n) => [n, value(n)]),
     );
+    phone.current = customer.phone;
     startTransition(async () => {
       setError("");
       try {
@@ -98,23 +106,6 @@ export function CheckoutForm({ data, online, whatsapp }: { data: CartData; onlin
   };
 
   if (!ready) return <p role="status" className="note">Loading your cart…</p>;
-
-  // shortcut: the confirmation lives on this screen until the order page exists (M5)
-  if (placed && !items.length) {
-    const share = whatsapp && `${whatsapp}?text=${encodeURIComponent(`Hi, my order number is ${placed.orderNumber}.`)}`;
-    return (
-      <div className="placed" role="status">
-        <h2>Order placed</h2>
-        <p className="number">{placed.orderNumber}</p>
-        <p>{placed.method === "cod" ? `Pay ${rupees(placed.total)} when it is delivered.` : `${rupees(placed.total)} paid online.`}</p>
-        <p className="note">Please save your order number. Take a screenshot of this screen.</p>
-        <div className="buttons more">
-          {share && <a className="btn" href={share} target="_blank" rel="noopener">Send it on WhatsApp <Icon name="arrow" /></a>}
-          <Link href="/shop" className="btn outline">Back to the shop</Link>
-        </div>
-      </div>
-    );
-  }
 
   if (!items.length) {
     return (

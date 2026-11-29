@@ -1,11 +1,24 @@
 // Ordering on the server: the database with full rights, Razorpay and the owner's alert. Never import in a client component.
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { headers } from "next/headers";
 import { rupees } from "./cart";
 import { siteUrl } from "./shop";
 
 /** Orders are only taken when this is switched on (CHECKOUT_OPEN=yes). Until then the shop has no cart. */
 export const ordersOpen = () => process.env.CHECKOUT_OPEN === "yes";
+
+// shortcut: counted per server instance, so it only slows a flood down; checkout also limits orders per phone in the database
+const recent = new Map<string, number[]>();
+/** True once this visitor has made more than `max` tries at `what` in ten minutes. */
+export async function rateLimit(what: string, max: number) {
+  const key = `${what}:${(await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown"}`;
+  const now = Date.now();
+  const hits = (recent.get(key) ?? []).filter((t) => now - t < 600_000);
+  recent.set(key, [...hits, now]);
+  if (recent.size > 5000) recent.clear();
+  return hits.length >= max;
+}
 
 /** Bypasses Row Level Security: orders can't be read or written any other way. */
 export const serviceDb = () =>

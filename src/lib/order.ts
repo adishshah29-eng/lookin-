@@ -2,9 +2,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { MAX_LINES, MAX_QTY, STATES, type CartItem } from "./cart.ts";
-
-/** "+91 98765-43210", "098765 43210" and so on, as the ten digits. */
-const tidyPhone = (v: string) => v.replace(/[\s()-]/g, "").replace(/^(\+91|91(?=\d{10}$)|0(?=\d{10}$))/, "");
+import { tidyPhone } from "./phone.ts";
 
 const text = (label: string, max: number, min = 1) =>
   z.string().trim().min(min, `Enter your ${label}.`).max(max, `Your ${label} is too long.`);

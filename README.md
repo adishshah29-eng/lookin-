@@ -13,4 +13,5 @@ npm run db:verify            # checks the real Supabase project
 npm run product:check        # checks the admin product form rules
 npm run catalogue:check      # checks the shop filters and links
 npm run order:check          # checks cart totals, checkout fields and payment signatures
+npm run orders:check         # checks order status steps, WhatsApp messages and the order lookup
 ```

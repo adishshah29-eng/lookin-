@@ -11,7 +11,8 @@
     "db:verify": "node --env-file=.env.local supabase/verify.mjs",
     "product:check": "node src/lib/product.check.ts",
     "catalogue:check": "node src/lib/catalogue.check.ts",
-    "order:check": "node src/lib/order.check.ts"
+    "order:check": "node src/lib/order.check.ts",
+    "orders:check": "node src/lib/orders.check.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

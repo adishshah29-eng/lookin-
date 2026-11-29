@@ -59,6 +59,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               <h2>Explore</h2>
               {links.map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
               <Link href="/size-guide">Size guide</Link>
+              {ordersOpen() && <Link href="/track">Track your order</Link>}
             </div>
           </div>
           <p className="legal">© 2026 {name}</p>

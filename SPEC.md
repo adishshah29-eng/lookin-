@@ -161,7 +161,7 @@ Single page, as short as possible:
    - all fields are present and valid (phone, pincode)
 3. The server works out subtotal + shipping = total, in **paise (whole numbers)**, and creates the `orders` and `order_items` rows. Each item keeps a **copy** of its name, size and price at the time of purchase.
 
-Ordering is switched on with `CHECKOUT_OPEN=yes`; otherwise there is no cart and checkout says it is coming soon. One phone number can place 5 orders an hour. The confirmation shows on the checkout screen until the order page exists (M5).
+Ordering is switched on with `CHECKOUT_OPEN=yes`; otherwise there is no cart and checkout says it is coming soon. One phone number can place 5 orders an hour. After an order the customer lands on its order page (§6.6).
 
 ### 7.2 Paying online (Razorpay)
 1. After step 7.1, the server creates a Razorpay Order (`amount` in paise, `receipt` = our order number), saves `razorpay_order_id`, and sets `payment_status = pending`.

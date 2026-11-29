@@ -3,6 +3,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { SAMPLE_PRODUCTS } from "@/lib/samples";
 import { shopHref, whatsappLink } from "@/lib/catalogue";
+import { ordersOpen } from "@/lib/server";
 import { getShop, rupees } from "@/lib/shop";
 import { Depth } from "./depth";
 import { CategoryIcon, Icon, serviceIcon } from "./icons";
@@ -46,9 +47,9 @@ export default async function Home() {
   const whatsapp = whatsappLink(String(settings.whatsapp_number));
   const instagram = String(settings.instagram_url).startsWith("https://") ? settings.instagram_url : null;
 
-  // Only promise what works today. shortcut: drop the "track" filter when /track exists (M5).
+  // only promise what works: tracking comes with ordering, WhatsApp with a number
   const services = (settings.service_strip as string[]).filter(
-    (s) => s && !/track/i.test(s) && (whatsapp || !/whatsapp/i.test(s)),
+    (s) => s && (ordersOpen() || !/track/i.test(s)) && (whatsapp || !/whatsapp/i.test(s)),
   );
   const exchange = /^\s*\[placeholder\]/i.test(settings.exchange_policy) ? "" : settings.exchange_policy;
 

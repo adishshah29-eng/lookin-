@@ -19,7 +19,7 @@ export async function signIn(_: { error: string }, form: FormData) {
 
   const jar = await cookies();
   for (const c of sessionCookies(data.session)) jar.set(c);
-  redirect("/admin/products");
+  redirect("/admin");
 }
 
 export async function signOut() {

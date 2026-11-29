@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ordersOpen, razorpayKeys } from "@/lib/server";
 import { cartData, getShop } from "@/lib/shop";
-import { whatsappLink } from "@/lib/catalogue";
 import { Closed, Rule } from "../parts";
 import { CheckoutForm } from "./form";
 
@@ -17,8 +16,7 @@ export default async function Checkout() {
           <Rule />
         </div>
         {ordersOpen() ? (
-          <CheckoutForm data={cartData(shop)} online={Boolean(razorpayKeys())}
-            whatsapp={whatsappLink(String(shop.settings.whatsapp_number))} />
+          <CheckoutForm data={cartData(shop)} online={Boolean(razorpayKeys())} />
         ) : (
           <Closed />
         )}

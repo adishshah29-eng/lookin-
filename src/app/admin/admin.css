@@ -15,6 +15,10 @@ padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;
 .admin input[type=color]{width:64px;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px}
 .admin input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);flex:none}
 .admin .check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+/* flex drops the browser's own marker, and without one a summary reads as plain text */
+.admin summary.check{font-weight:600}
+.admin summary.check::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg}
+.admin [open] > summary.check::before{rotate:135deg}
 .admin .hint{color:var(--mid);font-size:13px;font-weight:400}
 .admin .error{color:#9c1c1c;font-weight:600}
 .admin .ok{color:#14603a;font-weight:600}
@@ -40,6 +44,20 @@ padding-bottom:env(safe-area-inset-bottom)}
 .admin .shell{padding-left:200px}
 .admin .panel{padding:32px 24px 48px}
 }
+
+/* the extra sidebar links don't fit a phone's tab bar */
+.admin .tabs > .wide{display:none}
+@media(min-width:800px){.admin .tabs > .wide{display:flex}.admin .tabs > form.wide{display:block}.admin .tabs > form.wide button{padding:0 24px;margin-left:-24px}}
+
+.admin .badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#ecebf0;color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap}
+.admin .badge:is(.placed,.packed){background:#fdecc8;color:#6b4300}
+.admin .badge.shipped{background:#dcebfb;color:#0d4373}
+.admin .badge.delivered{background:#d9f1e3;color:#14603a}
+.admin .badge.cancelled{background:#f7dede;color:#9c1c1c}
+
+.admin .filters{display:flex;gap:8px;overflow-x:auto;padding:2px}
+.admin .filters a{display:flex;flex:none;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:13px;font-weight:600}
+.admin .filters a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
 
 .admin .thumb{position:relative;display:grid;place-items:center;overflow:hidden;width:64px;height:80px;flex:none;
 border-radius:8px;background:var(--tile);color:#4d5c5a;font-size:11px;text-align:center}

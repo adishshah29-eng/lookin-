@@ -3,7 +3,7 @@
 Tracks what's done and what's left. Details are in [SPEC.md](SPEC.md); client questions are in [ASK.md](ASK.md).
 `[x]` done and checked · `[ ]` not done yet
 
-**Current milestone:** M4 Cart and checkout built and switched off (`CHECKOUT_OPEN`). Next: Razorpay test keys, then M5 orders in the admin. Still open: your first try of `/admin` on the real database (M2) and approval of the home page (M1)
+**Current milestone:** M5 Orders in the admin and order tracking built. Next: M6 content and launch. Still open: your first try of `/admin` and one order on the real database (M2, M4, M5), Razorpay test keys (M4) and approval of the home page (M1)
 
 ## M0 · Setup
 - [x] Next.js 16 app (TypeScript, Tailwind, App Router) in this folder; lint and build pass
@@ -61,7 +61,7 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase wi
 
 ## M4 · Cart + checkout
 Checked on 2026-11-29 in a test browser against a local stand-in for Supabase and Razorpay.
-Ordering is off until `CHECKOUT_OPEN=yes` is set. Don't set it on the live site before M5: orders can't be seen in the admin yet.
+Ordering is off until `CHECKOUT_OPEN=yes` is set. On the live site, set it only after M5 is deployed and one order has been tried on the real database.
 
 - [x] Cart page and drawer, and "Add to cart" on the product page
 - [x] Checkout form with server-side validation (also: 5 orders an hour per phone number)
@@ -73,12 +73,15 @@ Ordering is off until `CHECKOUT_OPEN=yes` is set. Don't set it on the live site 
 - [ ] One order placed on the real Supabase *(you)*
 
 ## M5 · Admin: orders + tracking
-- [ ] Order list, filters, search
-- [ ] Order detail, status changes, courier fields, restock on cancel
-- [ ] WhatsApp message templates
-- [ ] Dashboard
-- [ ] Settings page
-- [ ] Order confirmation page and `/track`
+Checked on 2026-11-29 in a test browser against a local stand-in for Supabase and Razorpay.
+
+- [x] Order list, filters, search
+- [x] Order detail, status changes, courier fields, restock on cancel
+- [x] WhatsApp message templates
+- [x] Dashboard
+- [x] Settings page
+- [x] Order confirmation page and `/track`
+- [ ] One order taken from placed to delivered on the real Supabase *(you)*
 
 ## M6 · Content + launch
 - [ ] Policy pages (terms, privacy, refund/exchange, shipping)
@@ -110,3 +113,4 @@ Ordering is off until `CHECKOUT_OPEN=yes` is set. Don't set it on the live site 
 | 2026-11-29 | Home page polish (approved tasks, empty photo boxes left as they were) and photo-collage hero. |
 | 2026-11-29 | M3 built: shop page with filters, product pages, size guide, shared header and footer. |
 | 2026-11-29 | M4 built: cart, checkout, cash on delivery, Razorpay and webhook, owner email. Off until switched on. |
+| 2026-11-29 | M5 built: admin dashboard, orders and settings, order page and `/track`. Not yet committed. |

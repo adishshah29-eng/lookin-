@@ -43,7 +43,7 @@ const variants = z
   .max(30, "Too many sizes.")
   .refine((list) => new Set(list.map((v) => v.size.toLowerCase())).size === list.length, "Two sizes have the same name.");
 
-const chart = z
+export const sizeChart = z
   .object({
     unit: z.enum(["in", "cm"]),
     columns: z.array(z.string().trim().min(1, "Every measurement needs a name.").max(20, "A measurement name is too long."))
@@ -72,7 +72,7 @@ const product = z
     is_active: z.string().optional().transform(Boolean),
     variants: json(variants, "The sizes could not be read."),
     // empty means: use the shop's default chart
-    size_chart: z.union([z.literal("").transform(() => null), json(chart, "The size chart could not be read.")]),
+    size_chart: z.union([z.literal("").transform(() => null), json(sizeChart, "The size chart could not be read.")]),
   })
   .refine((p) => p.compare_at_price === null || p.compare_at_price > p.price, "The original price must be higher than the price.");
 

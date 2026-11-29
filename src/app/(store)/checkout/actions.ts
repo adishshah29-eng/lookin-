@@ -1,11 +1,10 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { priceCart, type CartVariant } from "@/lib/cart";
 import { mergeItems, orderInput, paymentProof, signedBy } from "@/lib/order";
-import { createRazorpayOrder, ordersOpen, razorpayKeys, sendOrderAlert, serviceDb } from "@/lib/server";
+import { createRazorpayOrder, ordersOpen, rateLimit, razorpayKeys, sendOrderAlert, serviceDb } from "@/lib/server";
 
 export type Placed = { orderNumber: string; total: number; method: "online" | "cod" };
 export type Payment = { keyId: string; razorpayOrderId: string; amount: number; orderNumber: string; name: string; phone: string; email: string };
@@ -13,22 +12,12 @@ export type PlaceResult = { error: string } | { placed: Placed } | { pay: Paymen
 
 const TRY_AGAIN = { error: "Something went wrong on our side. Please try again in a minute." };
 
-// shortcut: counted per server instance, so it only slows a flood down; the per-phone limit below is the firm one
-const recent = new Map<string, number[]>();
-function tooMany(ip: string) {
-  const now = Date.now();
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < 600_000);
-  recent.set(ip, [...hits, now]);
-  if (recent.size > 5000) recent.clear();
-  return hits.length >= 20;
-}
 const ORDERS_PER_PHONE_PER_HOUR = 5;
 
 /** Creates an order from the cart. Prices, stock and rules all come from the database, never from the browser. */
 export async function placeOrder(input: unknown): Promise<PlaceResult> {
   if (!ordersOpen()) return { error: "Online ordering isn’t open yet." };
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (tooMany(ip)) return { error: "Too many tries. Please wait a few minutes." };
+  if (await rateLimit("order", 20)) return { error: "Too many tries. Please wait a few minutes." };
 
   const parsed = orderInput.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
