@@ -1,9 +1,11 @@
 import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
-import { shopHref } from "@/lib/catalogue";
+import { getPosts } from "@/lib/posts";
 import { ordersOpen } from "@/lib/server";
-import { cartData, getShop } from "@/lib/shop";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { cartData, getShop, siteUrl } from "@/lib/shop";
 import { CartButton } from "./cart/drawer";
+import { JsonLd } from "./parts";
 import "./store.css";
 
 const LINKS = [
@@ -23,7 +25,7 @@ const POLICIES = [
 
 /** Header and footer for every shop page. */
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const shop = await getShop();
+  const [shop, posts] = await Promise.all([getShop(), getPosts()]);
   const { settings, categories } = shop;
   const name: string = settings.shop_name;
   // the home page's services bar already says these, so an announcement repeating them stays hidden
@@ -32,6 +34,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
   return (
     <>
+      <JsonLd data={organizationJsonLd(settings, siteUrl)} />
+      <JsonLd data={websiteJsonLd(name, siteUrl)} />
       <a href="#content" className="skip">Skip to content</a>
       {announcement && <p className="ann">{announcement}</p>}
 
@@ -61,12 +65,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             </div>
             <div>
               <h2>Categories</h2>
-              {categories.map((c) => <Link href={shopHref({ category: c.slug })} key={c.id}>{c.name}</Link>)}
+              {categories.map((c) => <Link href={`/category/${c.slug}`} key={c.id}>{c.name}</Link>)}
             </div>
             <div>
               <h2>Shop</h2>
               {links.filter(([href]) => href !== "/#questions").map(([href, text]) => <Link href={href} key={href}>{text}</Link>)}
               <Link href="/size-guide">Size guide</Link>
+              {posts.length > 0 && <Link href="/blog">Kurti guides</Link>}
             </div>
             <div>
               <h2>Help</h2>

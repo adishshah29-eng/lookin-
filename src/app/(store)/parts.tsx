@@ -4,7 +4,11 @@ import Link from "next/link";
 import { soldOut, type Product } from "@/lib/catalogue";
 import { photoSrc, rupees } from "@/lib/shop";
 import type { SizeChart } from "@/lib/product";
+import { jsonLd } from "@/lib/seo";
 import { Icon } from "./icons";
+
+/** Structured data for search engines and AI answer engines. */
+export const JsonLd = ({ data }: { data: object }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />;
 
 export const Rule = () => <div className="rule" aria-hidden="true"><i /></div>;
 

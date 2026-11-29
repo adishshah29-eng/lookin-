@@ -1,16 +1,23 @@
 import type { MetadataRoute } from "next";
-import { shopHref } from "@/lib/catalogue";
-import { getShop, siteUrl } from "@/lib/shop";
+import { publishedPosts } from "@/lib/posts";
+import { getShop, photoSrc, siteUrl } from "@/lib/shop";
 
 const PAGES = ["/", "/shop", "/size-guide", "/about", "/contact",
   "/policies/terms", "/policies/privacy", "/policies/refund-exchange", "/policies/shipping"];
 
-/** The pages worth finding in a search: the fixed ones, each category with kurtis in it, and each kurti. */
+/** The pages worth finding in a search: the fixed ones, each published guide, each category with kurtis in it, and each kurti. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { categories, products } = await getShop();
+  const [{ categories, products }, posts] = await Promise.all([getShop(), publishedPosts()]);
+  const url = (path: string) => new URL(path, siteUrl).href;
   return [
-    ...PAGES,
-    ...categories.filter((c) => products.some((p) => p.category_id === c.id)).map((c) => shopHref({ category: c.slug })),
-    ...products.map((p) => `/product/${p.slug}`),
-  ].map((path) => ({ url: new URL(path, siteUrl).href }));
+    ...PAGES.map((path) => ({ url: url(path) })),
+    ...(posts.length ? [{ url: url("/blog") }] : []),
+    ...posts.map((p) => ({ url: url(`/blog/${p.slug}`), lastModified: p.date })),
+    ...categories.filter((c) => products.some((p) => p.category_id === c.id)).map((c) => ({ url: url(`/category/${c.slug}`) })),
+    ...products.map((p) => ({
+      url: url(`/product/${p.slug}`),
+      lastModified: p.updated_at,
+      images: p.product_images.map((i) => url(photoSrc(i.storage_path))),
+    })),
+  ];
 }

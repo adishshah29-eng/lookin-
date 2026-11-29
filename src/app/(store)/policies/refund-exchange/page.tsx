@@ -3,8 +3,9 @@ import Link from "next/link";
 import { published } from "@/lib/catalogue";
 import { getShop } from "@/lib/shop";
 import { Doc } from "../../parts";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Exchange and refund policy · Look In", description: "Exchanges, cancellations and refunds at Look In." };
+export const metadata: Metadata = pageMeta("Exchange and refund policy · Look In", "Exchanges, cancellations and refunds at Look In.", "/policies/refund-exchange");
 
 /** The policy itself is the owner's text from Settings; days and conditions are never written here. */
 export default async function RefundExchange() {

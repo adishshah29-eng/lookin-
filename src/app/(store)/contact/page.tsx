@@ -4,8 +4,9 @@ import { whatsappLink } from "@/lib/catalogue";
 import { ordersOpen } from "@/lib/server";
 import { getShop } from "@/lib/shop";
 import { Doc } from "../parts";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Contact · Look In", description: "How to reach Look In." };
+export const metadata: Metadata = pageMeta("Contact · Look In", "How to reach Look In about a kurti, a size or an order.", "/contact");
 
 /** Shows whatever the owner has filled in under Settings, and nothing made up. */
 export default async function Contact() {

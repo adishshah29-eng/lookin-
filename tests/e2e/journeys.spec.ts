@@ -17,7 +17,7 @@ function watch(page: Page) {
 }
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-const PAGES = ["/", "/shop", "/shop?category=anarkali", "/product/maroon-anarkali", "/cart", "/checkout", "/track", "/order/LI-9999",
+const PAGES = ["/", "/shop", "/shop?category=anarkali", "/category/anarkali", "/category/festive", "/blog", "/blog/cotton-kurti-shrinking", "/product/maroon-anarkali","/cart", "/checkout", "/track", "/order/LI-9999",
   "/size-guide", "/about", "/contact", "/policies/terms", "/policies/privacy", "/policies/refund-exchange", "/policies/shipping", "/admin/login"];
 
 for (const path of PAGES) {

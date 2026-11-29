@@ -102,6 +102,13 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Admin laid out like the Shopify admin: top bar with search, sidebar, index tables, two-column order and product pages
 
 ## After v1
+- [x] Search and AI visibility (2026-11-29): canonical addresses, category pages, complete pages for crawlers, fuller structured data, answers on the home page, `/llms.txt`, sitemap with dates and photos
+- [ ] Replace the demo products before asking Google or Bing to index the site: their photos, prices and fabrics are made up, and search engines and AI assistants would repeat them *(you / client)*
+- [ ] After deploying: verify the site in Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml` *(needs your accounts)*
+- [ ] Google Business Profile and Instagram linking to the site, once the shop's real details are in *(client)*
+- [x] Blog section at `/blog` and 18 draft guides written with claude-blog (2026-11-29); topics from web search, no Reddit (blocked in the built-in browser)
+- [x] All 18 guides marked published at the owner's request (2026-11-30); they go live with the next deploy
+- [ ] Add the shop's own knowledge and real photos to the guides *(you / client)*
 - [x] `tdd-build-break-fix` pass (2026-11-29): `npm test` (unit, database and browser tests against local stand-ins), a security review and a reliability review, and fixes for what they found, each with a test that failed first
 - [x] Migration `20261129000100_cod_stock.sql` applied to the real Supabase and checked (2026-11-29): a cash order without enough stock is now refused
 - [ ] In the Razorpay dashboard, check that payments are captured automatically *(you)*
@@ -134,3 +141,5 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-29 | Three loopholes closed (fake cash orders, weak limits, sleeping database) and the admin redesigned like Shopify's. Not yet committed. |
 | 2026-11-29 | Hero filled from the demo products; three AI-made pictures (ChatGPT, owner's request) in the ordering and fabric sections; photos fixed on the local site. |
 | 2026-11-29 | Tests added and a break-and-fix pass: ordering made safe against retries and races, kinder limits, payment flags, admin error handling and save conflicts. Not yet committed. |
+| 2026-11-29 | Search and AI visibility built and tested (207 tests pass). Not yet committed. |
+| 2026-11-29 | Blog section built and 18 draft guides written; none published. Not yet committed. |

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getShop, rupees } from "@/lib/shop";
 import { Doc } from "../../parts";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Shipping policy · Look In", description: "Delivery, shipping fees and tracking at Look In." };
+export const metadata: Metadata = pageMeta("Shipping policy · Look In", "Delivery, shipping fees and tracking at Look In.", "/policies/shipping");
 
 // shortcut: no dispatch or delivery times until the client gives real ones (ASK.md A11)
 export default async function Shipping() {

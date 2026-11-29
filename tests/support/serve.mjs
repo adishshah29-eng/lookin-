@@ -14,7 +14,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${stub}`, NEXT_PUBLIC_SUPABASE_ANON_KEY: SECRETS.anon, SUPABASE_SERVICE_ROLE_KEY: SECRETS.service,
   NEXT_PUBLIC_SITE_URL: `http://localhost:${app}`, VERCEL_PROJECT_PRODUCTION_URL: "", CHECKOUT_OPEN: "yes",
   NEXT_PUBLIC_RAZORPAY_KEY_ID: SECRETS.razorpayId, RAZORPAY_KEY_SECRET: SECRETS.razorpaySecret, RAZORPAY_WEBHOOK_SECRET: SECRETS.webhook,
-  RAZORPAY_API_URL: `http://localhost:${stub}`, RESEND_API_KEY: "",
+  RAZORPAY_API_URL: `http://localhost:${stub}`, RESEND_API_KEY: "", BLOG_DRAFTS: "yes",
 };
 const next = (args) => new Promise((done) => {
   const child = spawn(process.execPath, [`${root}node_modules/next/dist/bin/next`, ...args], { cwd: root, stdio: "inherit", env });

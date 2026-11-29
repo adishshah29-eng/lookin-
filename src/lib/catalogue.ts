@@ -8,6 +8,8 @@ export type Product = {
   price: number; compare_at_price: number | null; size_chart: SizeChart | null; cod_available: boolean;
   product_images: { storage_path: string; alt: string; position: number }[];
   product_variants: { id: string; size: string; stock: number; position: number }[];
+  /** when the owner last saved it */
+  updated_at?: string;
 };
 export type Category = { id: string; name: string; slug: string; show_on_home: boolean };
 export type Filters = { category?: string; size?: string; colour?: string; sort?: string };

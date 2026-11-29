@@ -34,7 +34,7 @@ export async function getShop() {
     client.from("categories").select("id, name, slug, show_on_home").order("position"),
     client
       .from("products")
-      .select("id, slug, name, description, fabric, care, fit_notes, category_id, colour_name, colour_hex, price, compare_at_price, size_chart, cod_available, product_images(storage_path, alt, position), product_variants(id, size, stock, position)")
+      .select("id, slug, name, description, fabric, care, fit_notes, category_id, colour_name, colour_hex, price, compare_at_price, size_chart, cod_available, updated_at, product_images(storage_path, alt, position), product_variants(id, size, stock, position)")
       .eq("is_active", true)
       .order("created_at", { ascending: false })
       .order("position", { referencedTable: "product_images" })

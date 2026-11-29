@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { SizeChart } from "@/lib/product";
 import { getShop } from "@/lib/shop";
 import { Banner, SizeTable } from "../parts";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Size guide · Look In", description: "Find your kurti size from your body measurements." };
+export const metadata: Metadata = pageMeta("Size guide · Look In", "Find your kurti size from your body measurements.", "/size-guide");
 
 // how to take each measurement; only the ones in the shop's chart are shown
 const HOW: Record<string, string> = {

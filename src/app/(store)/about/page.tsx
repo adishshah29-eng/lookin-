@@ -5,8 +5,9 @@ import { ordersOpen } from "@/lib/server";
 import { getShop } from "@/lib/shop";
 import { Icon, serviceIcon } from "../icons";
 import { Banner, liveServices, MoreKurtis, Photo } from "../parts";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "About · Look In", description: "Look In is a kurti shop." };
+export const metadata: Metadata = pageMeta("About · Look In", "About Look In, a shop that sells only kurtis: daily cottons and festive pieces.", "/about");
 
 // shortcut: only what is known to be true; the shop's own story replaces this when the client sends it (ASK.md A6)
 export default async function About() {

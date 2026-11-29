@@ -1,13 +1,15 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { SAMPLE_PRODUCTS } from "@/lib/samples";
-import { published, shopHref, whatsappLink } from "@/lib/catalogue";
+import { whatsappLink } from "@/lib/catalogue";
 import { ordersOpen } from "@/lib/server";
+import { faqJsonLd, homeDescription, pageMeta, shopQuestions } from "@/lib/seo";
 import { getShop, rupees } from "@/lib/shop";
 import { Depth } from "./depth";
 import { CategoryIcon, Icon, serviceIcon } from "./icons";
-import { liveServices, Petal, Photo, photoLabel, ProductCard, Rule, Soon } from "./parts";
+import { JsonLd, liveServices, Petal, Photo, photoLabel, ProductCard, Rule, Soon } from "./parts";
 
 // General facts about common kurti fabrics, not a statement of what the shop stocks.
 const FABRICS = [
@@ -43,6 +45,12 @@ const Bloom = ({ file, width, height, className }: { file: string; width: number
 );
 const petals = (list: number[]) => list.map((n, i) => <Petal key={i} n={n} eager />);
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings, products } = await getShop();
+  const name: string = settings.shop_name;
+  return pageMeta(`${name}: Kurtis for Every Day and Festive Wear`, homeDescription(name, products), "/");
+}
+
 export default async function Home() {
   preload("/images/silk.webp", { as: "image", fetchPriority: "high" });
   const { settings, categories, products } = await getShop();
@@ -59,14 +67,7 @@ export default async function Home() {
 
   // only promise what works: tracking comes with ordering, WhatsApp with a number
   const services = liveServices(settings.service_strip as string[], ordersOpen(), Boolean(whatsapp));
-  const exchange = published(settings.exchange_policy);
-
-  const cod: boolean = settings.cod_enabled;
-  const questions = [
-    ...(cod ? [["Is cash on delivery available?", "On selected styles. Each kurti says whether you can pay on delivery."]] : []),
-    ...(exchange ? [["Can I exchange the size?", exchange]] : []),
-    ["Do I need an account to order?", "No. You can order as a guest."],
-  ];
+  const questions = shopQuestions(settings, products, ordersOpen());
 
   return (
     <main>
@@ -136,7 +137,7 @@ export default async function Home() {
               </div>
               <div className="cats">
                 {featured.map((c) => (
-                  <Link href={shopHref({ category: c.slug })} className="cat" key={c.id}>
+                  <Link href={`/category/${c.slug}`} className="cat" key={c.id}>
                     <Petal n={1} />
                     <CategoryIcon slug={c.slug} />
                     <b>{c.name}</b>
@@ -213,6 +214,7 @@ export default async function Home() {
         )}
 
         <section id="questions">
+          <JsonLd data={faqJsonLd(questions)} />
           <div className="wrap faq">
             <div>
               <h2>Questions, answered</h2>

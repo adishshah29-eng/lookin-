@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getShop } from "@/lib/shop";
 import { Doc } from "../../parts";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy policy · Look In", description: "What Look In does with your details." };
+export const metadata: Metadata = pageMeta("Privacy policy · Look In", "What Look In does with your details.", "/policies/privacy");
 
 // Describes what the code actually does. Change this page when what is collected, stored or shared changes.
 export default async function Privacy() {

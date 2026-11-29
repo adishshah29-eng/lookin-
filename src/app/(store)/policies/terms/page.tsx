@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getShop } from "@/lib/shop";
 import { Doc } from "../../parts";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms and conditions · Look In", description: "The terms for ordering from Look In." };
+export const metadata: Metadata = pageMeta("Terms and conditions · Look In", "The terms for ordering from Look In.", "/policies/terms");
 
 // shortcut: a draft that describes how the site works; the owner must confirm it before taking real payments (ASK.md A12)
 export default async function Terms() {

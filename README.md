@@ -11,6 +11,12 @@ npm run dev                  # http://localhost:3000
 npm run db:verify            # checks the real Supabase project (read only)
 ```
 
+## Blog articles
+
+Each article is a file in `content/blog/`. New ones are drafts: they show on your computer (`npm run dev`)
+at `/blog`, never on the live site. To publish one, read it, change `published: false` to `published: true`,
+then commit and push. The footer link, sitemap and `llms.txt` pick it up by themselves.
+
 ## Tests
 
 ```bash

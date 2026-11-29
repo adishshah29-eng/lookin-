@@ -528,6 +528,20 @@ padding:4px clamp(16px,3.4vw,44px);scroll-padding-inline:16px}
 .chart thead th{background:var(--champagne);font-weight:600}
 .chart tbody th{font-weight:600}
 
+/* the blog */
+.blog blockquote{margin:18px 0 28px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.blog h3{margin:24px 0 8px;font-size:18px}
+.blog .post-group:first-of-type h2{margin-top:0}
+.blog ol{list-style:decimal;padding-left:20px}
+.blog article :is(ul,ol,.chart,blockquote) + p,.blog p + :is(ul,ol){margin-top:12px}
+.blog .chart table{text-align:left}
+.blog .draft{margin-bottom:20px;padding:10px 14px;border-radius:12px;background:var(--blush);font-weight:600;font-size:13px}
+.blog .post-group ul,.blog .more-guides ul{list-style:none;padding:0}
+.blog .post-group li{padding:8px 0 18px;border-bottom:1px solid var(--line)}
+.blog .post-group h3{margin:6px 0}
+.blog .post-group .note{text-align:left;font-size:13px}
+.blog .more-guides a{display:inline-block;line-height:44px}
+
 @media(prefers-reduced-motion:reduce){
 *{animation:none!important;transition:none!important}
 }

@@ -71,6 +71,9 @@ Customer accounts and login · reviews · wishlist · coupons and discount codes
 | `/` | Home |
 | `/shop` | All kurtis, with filters |
 | `/shop?category=…` | Filtered by category, using the same page |
+| `/category/[slug]` | One category on its own page, the one search engines are given |
+| `/llms.txt` | Plain summary of the shop for AI assistants |
+| `/blog` · `/blog/[slug]` | Kurti guides, from the files in `content/blog` (only published ones on the live site) |
 | `/product/[slug]` | Product detail |
 | `/cart` | Cart (also opens as a side drawer from the nav) |
 | `/checkout` | Customer details and payment |
@@ -312,6 +315,12 @@ The schema lives in `supabase/migrations/` and is checked by `npm run test:db`.
 - `sitemap.xml` and `robots.txt` (`/admin`, `/checkout`, `/order` blocked from indexing)
 - Product structured data (JSON-LD `Product` with `Offer`)
 - Images through `next/image`. Target a Lighthouse mobile score of 85+ on home and product pages
+- Each category with kurtis has its own page, `/category/<slug>`; filtered shop views all point at `/shop` (canonical)
+- Every public page has one canonical address. Search and AI crawlers are sent the finished page, with title, description and content in one piece (`htmlLimitedBots`). Product, category and guide pages are not built ahead of time: doing so crashed navigation just after an admin save
+- Structured data: the shop and website on every shop page, questions on the home page, breadcrumbs, product lists and products (price, stock, fabric, sizes, shipping fee once set)
+- For AI answer engines (AEO / GEO / LLMO): answers on the home page built from shop data, and a plain summary at `/llms.txt` (a proposed convention that search companies have not committed to reading)
+- Nothing is claimed that the shop's data doesn't say: no ratings, reviews, delivery times or invented text
+- Search Console and Bing ownership codes: `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`
 
 ---
 
