@@ -6,6 +6,15 @@ import { requireAdmin } from "@/lib/admin";
 import { parseSettings } from "@/lib/settings";
 import type { ActionState } from "../../action-form";
 
+/** The shop-wide switch: off stops every new cash order at once. Orders already placed stay as they are. */
+export async function setCod(on: boolean): Promise<ActionState> {
+  const db = await requireAdmin();
+  const saved = await db.from("settings").update({ cod_enabled: on === true }).eq("id", 1).select("id");
+  if (saved.error || !saved.data.length) return { error: `Could not change it: ${saved.error?.message ?? "no settings row"}` };
+  updateTag("shop");
+  return { error: "" };
+}
+
 export async function saveSettings(_: ActionState, form: FormData): Promise<ActionState> {
   const db = await requireAdmin();
   const { data, error } = parseSettings(form);

@@ -64,5 +64,18 @@ Depth in the hero, back to front: soft pale petals, the photos on deep shadows, 
 - While scrolling, near layers pass faster than far ones, where the browser supports it.
 - All of it is off when the visitor asks for reduced motion.
 
+## Other homepage designs
+The owner picks the homepage on the admin's Design page (asked for 2026-11-30). "Classic" is everything above. Five others each have their own colours and typefaces, with no silk, lotus or petals (`src/app/(store)/home/themes.css`). They colour the menu and footer too, on the homepage only. All keep the same words, real kurti photos and menu sections.
+
+| Design | World | Colours | Type | Shape |
+|---|---|---|---|---|
+| Block print | hand-printing workshop | indigo, madder, undyed cotton | Young Serif, Hanken Grotesk | split opening, printed border, square categories |
+| Studio | fashion magazine | white, black, cobalt | Bodoni Moda, Figtree | very large headline, uneven picture grid, category list |
+| Haveli | sandstone mansion | terracotta, teal, sand | Marcellus, Mukta | arched windows, categories first |
+| Midnight | festival night | deep green, marigold | Rozha One, Hind | full-width opening, sliding row, round categories |
+| Bazaar | cloth market | turmeric, tomato, peacock | Bricolage Grotesque, Karla | colour blocks, a row per category |
+
+Their opening pictures (`public/images/layouts/`) were made with ChatGPT on 2026-11-30. They are decoration, never shown as Look In's kurtis. The small pictures on the Design page (`thumb-*.webp`) are screenshots with the demo products.
+
 ## Not used from the board or the hero reference
 Search, account, wishlist and bag icons (not working features), a Categories drop-down, and "Free shipping above ₹999" until the client confirms it.

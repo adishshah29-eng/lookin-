@@ -118,7 +118,11 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Razorpay's payment window opened with test keys under the new content policy, on this computer (owner, 2026-11-30)
 - [x] Migration `20261130000000_signed_out_admin.sql` applied to the real Supabase (2026-11-30): signing out ends admin access at once. Rule and permissions checked, `npm run db:verify` passes
 - [x] Admin signed out, signed in again and opened after that change (owner, 2026-11-30)
-- [ ] After deploying: confirm static pages no longer send `Access-Control-Allow-Origin: *`
+- [x] Live site checked after deploying (2026-11-30): new headers and `security.txt` served, `Access-Control-Allow-Origin: *` gone, no browser errors on the home, product, contact and checkout pages
+- [x] Cash on delivery: one shop-wide switch on the admin Home (it replaced the tick box in Settings), with a warning when online payment is not live (2026-11-30)
+- [x] Homepage designs: Classic and five new ones, chosen on the admin's Design page with preview; checked in the browser at five widths and through the admin on a local stand-in (2026-11-30). Browser tests written (`layouts`, `cod-switch`) but not run, at the owner's request
+- [ ] Apply migration `20261130000100_home_layout.sql` to the real Supabase, so a design can be chosen (until then the shop shows Classic and previews work)
+- [ ] After real product photos are in, take the Design page's small pictures again *(they show the demo products)*
 - [ ] Domain (v1 launch or v2)
 
 ## Log
@@ -148,4 +152,5 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-29 | Tests added and a break-and-fix pass: ordering made safe against retries and races, kinder limits, payment flags, admin error handling and save conflicts. Not yet committed. |
 | 2026-11-29 | Search and AI visibility built and tested (207 tests pass). Not yet committed. |
 | 2026-11-29 | Blog section built and 18 draft guides written; none published. Not yet committed. |
-| 2026-11-30 | Security check run and its findings fixed. Database part applied to the real Supabase; not yet committed. |
+| 2026-11-30 | Security check run and its findings fixed. Database part applied to the real Supabase; committed, pushed and checked live. |
+| 2026-11-30 | Cash on delivery master switch and five new homepage designs with an admin Design page. Not yet committed. |

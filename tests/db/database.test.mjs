@@ -131,6 +131,25 @@ describe("limits", () => {
   });
 });
 
+describe("the homepage layout", () => {
+  const layout = async () => (await one("select home_layout from settings")).home_layout;
+  test("starts as the original, and only an admin may change it", async () => {
+    assert.equal(await layout(), "classic");
+    await as("anon");
+    assert.equal(await layout(), "classic");
+    await assert.rejects(db.query("update settings set home_layout = 'studio'"), /permission denied/);
+    await as("authenticated", ADMIN, SESSION);
+    assert.equal((await rows("update settings set home_layout = 'studio' returning id")).length, 0);
+    await as("");
+    await db.exec(`insert into admin_users values ('${ADMIN}')`);
+    await as("authenticated", ADMIN, SESSION);
+    assert.equal((await rows("update settings set home_layout = 'studio' returning id")).length, 1);
+    await assert.rejects(db.query("update settings set home_layout = repeat('x', 41)"), /check constraint/);
+    await assert.rejects(db.query("update settings set home_layout = null"), /null value/);
+    await db.query("update settings set home_layout = 'classic'");
+  });
+});
+
 describe("who can do what", () => {
   const privateTables = ["orders", "order_items", "private_settings", "admin_users", "rate_hits"];
   test("a visitor sees active products only and nothing private", async () => {

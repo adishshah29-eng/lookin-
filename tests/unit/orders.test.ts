@@ -100,8 +100,9 @@ describe("settings form", () => {
     assert.equal(settings({ shipping_fee: "80.50" }).data?.public.shipping_fee, 8050);
     assert.equal(settings().data?.public.free_shipping_threshold, null);
     assert.equal(settings({ free_shipping_threshold: "1999" }).data?.public.free_shipping_threshold, 199900);
-    assert.equal(settings().data?.public.cod_enabled, false);
-    assert.equal(settings({ cod_enabled: "on", order_alerts_enabled: "on" }).data?.private.order_alerts_enabled, true);
+    // cash on delivery has its own switch: saving this form must never change it
+    assert.equal("cod_enabled" in settings({ cod_enabled: "on" }).data!.public, false);
+    assert.equal(settings({ order_alerts_enabled: "on" }).data?.private.order_alerts_enabled, true);
     assert.deepEqual(settings().data?.public.service_strip, ["A", "", "", ""]);
     assert.equal("alert_email" in settings().data!.public, false);
   });

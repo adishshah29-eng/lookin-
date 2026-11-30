@@ -37,8 +37,8 @@ export const Doc = ({ title, line, children, after }: { title: string; line?: st
 );
 
 /** The service lines from settings that are true today: tracking only with ordering, WhatsApp only with a number. */
-export const liveServices = (lines: string[], ordering: boolean, whatsapp: boolean) =>
-  lines.filter((s) => s && (ordering || !/track/i.test(s)) && (whatsapp || !/whatsapp/i.test(s)));
+export const liveServices = (lines: string[], ordering: boolean, whatsapp: boolean, cod: boolean) =>
+  lines.filter((s) => s && (ordering || !/track/i.test(s)) && (whatsapp || !/whatsapp/i.test(s)) && (cod || !/\bcod\b|cash on delivery/i.test(s)));
 
 /** Four more kurtis: the same category first, then the newest. Nothing when there are none. */
 export function MoreKurtis({ products, title = "You may also like", exclude, categoryId }: {

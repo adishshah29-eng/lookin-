@@ -20,6 +20,10 @@ export const LOW_STOCK = 3;
 
 export const soldOut = (p: Pick<Product, "product_variants">) => p.product_variants.every((v) => v.stock === 0);
 
+/** The newest kurti in a category that has a photo, to picture the category with. Products arrive newest first. */
+export const categoryCover = (products: Product[], categoryId: string) =>
+  products.find((p) => p.category_id === categoryId && p.product_images.length > 0);
+
 /** Text from settings as customers may see it: nothing while it is still marked "[Placeholder]". */
 export const published = (text: string) => (/^\s*\[placeholder\]/i.test(text) ? "" : text.trim());
 

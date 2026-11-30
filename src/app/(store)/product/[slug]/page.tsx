@@ -30,8 +30,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   if (!p) notFound();
   const whatsapp = whatsappLink(String(settings.whatsapp_number));
   // only promises that hold today, as on the home page
-  const services = liveServices(settings.service_strip as string[], ordersOpen(), Boolean(whatsapp))
-    .filter((s) => !/\bcod\b|cash on delivery/i.test(s) || (p.cod_available && settings.cod_enabled));
+  const services = liveServices(settings.service_strip as string[], ordersOpen(), Boolean(whatsapp), p.cod_available && settings.cod_enabled);
 
   const category = categories.find((c) => c.id === p.category_id);
   const chart = p.size_chart ?? (settings.size_chart as SizeChart);

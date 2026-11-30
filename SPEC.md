@@ -160,7 +160,7 @@ Single page, as short as possible:
 1. The browser sends `{ items: [{variantId, qty}], customer, address, paymentMethod }` to the checkout endpoint.
 2. The server **loads prices and stock from the database**. It never trusts prices sent by the browser. It checks:
    - every variant exists, its product is active, and it has enough stock
-   - COD is allowed only if every product allows it **and** the COD switch in settings is on
+   - COD is allowed only if every product allows it **and** the shop-wide COD switch (admin Home) is on
    - all fields are present and valid (phone, pincode; no hidden characters, sensible lengths)
 3. The server works out subtotal + shipping = total, in **paise (whole numbers)**, and creates the `orders` and `order_items` rows. Each item keeps a **copy** of its name, size and price at the time of purchase.
 
@@ -230,8 +230,13 @@ COD orders start at "placed".
   - Active switch: hidden products don't appear in the store but stay in past orders
 - Deleting is a soft delete (`is_active = false`), so past orders never lose their product.
 
+### 8.3a Homepage design (`/admin/design`)
+Six homepage designs: Classic and five others ([DESIGN.md](DESIGN.md)). **Preview** opens one at `/preview/<name>` (kept out of search) without changing anything; **Use this layout** makes it live (`settings.home_layout`).
+
+The shop-wide **cash on delivery switch** is on the admin Home page.
+
 ### 8.4 Settings (one row in the `settings` table)
-Shop name, WhatsApp number, contact phone/email, shop address, announcement bar text, service strip text (4 items), shipping fee, free-shipping threshold, global COD switch, the 3 home-page categories, Instagram URL, default size chart, order alert emails switch (off by default) + alert email address, exchange/return policy text.
+Shop name, WhatsApp number, contact phone/email, shop address, announcement bar text, service strip text (4 items), shipping fee, free-shipping threshold, the 3 home-page categories, Instagram URL, default size chart, order alert emails switch (off by default) + alert email address, exchange/return policy text.
 
 **Categories** are managed at `/admin/categories` (add, rename, reorder, delete, choose the 3 home-page ones). Launch with the categories most kurti stores use: **Anarkali · Straight · A-line · Kurti Sets · Festive · Daily Wear**.
 

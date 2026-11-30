@@ -29,7 +29,6 @@ const settings = z.object({
     z.literal("").transform(() => null),
     money("Free shipping from").refine((v) => v > 0, "Free shipping from must be more than 0, or empty."),
   ]),
-  cod_enabled: tick,
   exchange_policy: text("Exchange policy", 1500),
   size_chart: z.string().transform((value, ctx) => {
     try {

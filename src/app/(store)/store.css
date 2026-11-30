@@ -196,7 +196,7 @@ background:linear-gradient(rgba(251,222,216,.45),rgba(251,222,216,.45)),url(/ima
 
 /* story blocks */
 .stories{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
-#fabric{padding-top:var(--gap)}
+main[data-layout="classic"] #fabric{padding-top:var(--gap)}
 .wide{grid-column:span 2;min-height:360px;display:grid}
 .panel{border-radius:var(--radius);padding:clamp(24px,3vw,44px);background:var(--champagne)}
 .panel.deep{display:flex;flex-direction:column;justify-content:center;background:var(--rose);color:var(--ivory)}

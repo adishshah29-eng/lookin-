@@ -18,7 +18,8 @@ function watch(page: Page) {
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 const PAGES = ["/", "/shop", "/shop?category=anarkali", "/category/anarkali", "/category/festive", "/blog", "/blog/cotton-kurti-shrinking", "/product/maroon-anarkali","/cart", "/checkout", "/track", "/order/LI-9999",
-  "/size-guide", "/about", "/contact", "/policies/terms", "/policies/privacy", "/policies/refund-exchange", "/policies/shipping", "/admin/login"];
+  "/size-guide", "/about", "/contact", "/policies/terms", "/policies/privacy", "/policies/refund-exchange", "/policies/shipping", "/admin/login",
+  "/preview/classic", "/preview/blockprint", "/preview/studio", "/preview/haveli", "/preview/midnight", "/preview/bazaar"];
 
 for (const path of PAGES) {
   test(`${path} loads, fits the screen and has one heading`, async ({ browser, viewport, isMobile }) => {

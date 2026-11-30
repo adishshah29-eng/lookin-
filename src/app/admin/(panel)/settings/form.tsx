@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import type { SizeChart } from "@/lib/product";
 import { ActionForm } from "../../action-form";
@@ -8,7 +9,7 @@ import { saveSettings } from "./actions";
 export type SettingsValues = {
   shop_name: string; whatsapp_number: string; contact_phone: string; contact_email: string; shop_address: string;
   instagram_url: string; announcement_text: string; service_strip: string[]; shipping_fee: number;
-  free_shipping_threshold: number | null; cod_enabled: boolean; exchange_policy: string; size_chart: SizeChart;
+  free_shipping_threshold: number | null; exchange_policy: string; size_chart: SizeChart;
   order_alerts_enabled: boolean; alert_email: string;
 };
 
@@ -97,14 +98,13 @@ export function SettingsForm({ values: v }: { values: SettingsValues }) {
       </section>
 
       <section className="annotated">
-        <div><h2>Shipping and payment</h2><p className="hint">What checkout charges, and whether cash on delivery is offered.</p></div>
+        <div><h2>Shipping</h2><p className="hint">What checkout charges. Cash on delivery is switched on or off on <Link href="/admin" className="underline">Home</Link>.</p></div>
         <div className="card grid gap-3">
         <div className="grid grid-cols-2 gap-3">
           <label className="field">Shipping fee (₹)<input name="shipping_fee" inputMode="decimal" required defaultValue={v.shipping_fee / 100} /></label>
           <label className="field">Free shipping from (₹)<input name="free_shipping_threshold" inputMode="decimal" defaultValue={v.free_shipping_threshold ? v.free_shipping_threshold / 100 : ""} /></label>
         </div>
         <p className="hint">Leave “free shipping from” empty if shipping is never free.</p>
-        <label className="check"><input type="checkbox" name="cod_enabled" defaultChecked={v.cod_enabled} />Cash on delivery (for products that allow it)</label>
         </div>
       </section>
 

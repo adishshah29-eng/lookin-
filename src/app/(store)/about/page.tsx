@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMeta("About · Look In", "About Look In, a
 export default async function About() {
   const { settings, products } = await getShop();
   const name: string = settings.shop_name;
-  const services = liveServices(settings.service_strip as string[], ordersOpen(), Boolean(whatsappLink(String(settings.whatsapp_number))));
+  const services = liveServices(settings.service_strip as string[], ordersOpen(), Boolean(whatsappLink(String(settings.whatsapp_number))), settings.cod_enabled);
   return (
     <main className="doc">
       <Banner title={`About ${name}`} line="Timeless Elegance. Always You." />
