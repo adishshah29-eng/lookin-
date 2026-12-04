@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { track, type Item } from "@/lib/track";
 import { addItem, OPEN_CART } from "../../cart/store";
 import { Icon } from "../../icons";
 
@@ -12,12 +13,14 @@ type Props = {
   /** wa.me address without a message, or null until the shop has a number */
   whatsapp: string | null;
   message: { name: string; url: string };
+  /** what the analytics and ad tags are told */
+  item: Item;
   /** the size table, shown in a popup */
   children: React.ReactNode;
 };
 
 /** Size choice, stock note, add to cart, size guide popup and the WhatsApp question. */
-export function Sizes({ sizes, canOrder, lowStock, whatsapp, message, children }: Props) {
+export function Sizes({ sizes, canOrder, lowStock, whatsapp, message, item, children }: Props) {
   const [size, setSize] = useState("");
   const [notice, setNotice] = useState("");
   const guide = useRef<HTMLDialogElement>(null);
@@ -25,6 +28,8 @@ export function Sizes({ sizes, canOrder, lowStock, whatsapp, message, children }
   const picked = sizes.find((s) => s.size === size);
   const left = picked?.stock ?? 0;
   const none = sizes.every((s) => s.stock === 0);
+  const { id, name, price } = item;
+  useEffect(() => track("view", [{ id, name, price }], price), [id, name, price]);
   const text = `Hi, I'm interested in ${message.name}${size ? `, size ${size}` : ""}: ${message.url}`;
 
   return (
@@ -52,6 +57,7 @@ export function Sizes({ sizes, canOrder, lowStock, whatsapp, message, children }
           if (!picked) return setNotice("Choose a size first.");
           if (!addItem(picked.id, picked.stock)) return setNotice("You already have all we can add of this size.");
           setNotice("");
+          track("add", [item], item.price);
           window.dispatchEvent(new Event(OPEN_CART));
         }}>
           Add to cart <Icon name="bag" />

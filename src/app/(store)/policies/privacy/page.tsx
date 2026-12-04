@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getShop } from "@/lib/shop";
 import { Doc } from "../../parts";
 import { pageMeta } from "@/lib/seo";
+import { tracking } from "@/lib/track";
 
 export const metadata: Metadata = pageMeta("Privacy policy · Look In", "What Look In does with your details.", "/policies/privacy");
 
@@ -26,11 +27,13 @@ export default async function Privacy() {
         <li><b>The services that run this website</b> and store its data for us.</li>
         <li><b>Google Maps</b>, if you view the map on the contact page.</li>
         <li><b>WhatsApp or Instagram</b>, if you choose to open one of those links.</li>
+        {tracking && <li><b>Google and Meta</b>, only if you accept their cookies. They receive the pages you open, the kurtis you look at or buy with their prices and your order number, and details of your browser and internet address. We don’t send them your name, mobile number, email or delivery address.</li>}
         <li>Authorities, where the law requires it.</li>
       </ul>
 
       <h2>What stays in your browser</h2>
-      <p>Your cart is saved in your browser so it is still there next time. After you order, your mobile number is kept in that browser tab so the order page can show your order. This site uses no advertising or analytics cookies. We count page visits with Vercel Web Analytics, which uses no cookies and does not identify you.</p>
+      <p>Your cart is saved in your browser so it is still there next time. After you order, your mobile number is kept in that browser tab so the order page can show your order. {tracking ? "" : "This site uses no advertising or analytics cookies. "}We count page visits with Vercel Web Analytics, which uses no cookies and does not identify you.</p>
+      {tracking && <p>If you press Accept, Google Analytics, Google Ads or the Meta Pixel set cookies that measure visits and show how well our advertisements work. Nothing of theirs loads before that, and the shop works the same if you decline. Change your answer at any time with “Cookie choices” at the bottom of the page.</p>}
       <p>To limit repeated requests, the server briefly notes the internet address they come from.</p>
 
       <h2>How long we keep it</h2>

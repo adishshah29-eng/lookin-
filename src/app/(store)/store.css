@@ -271,6 +271,16 @@ border-top:1px solid var(--line);margin-top:32px;padding-top:12px;font-size:12px
 @media(max-width:900px){footer .cols{grid-template-columns:repeat(3,1fr)}footer .cols > div:first-child{grid-column:1/-1}}
 @media(max-width:560px){footer .cols{grid-template-columns:1fr 1fr}footer .cols > div:last-child{grid-column:1/-1}}
 
+/* the question before any Google or Meta tag; both answers look alike */
+.consent{position:fixed;z-index:30;left:12px;right:12px;bottom:12px;max-width:760px;margin-inline:auto;display:flex;flex-wrap:wrap;
+align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--radius);
+background:var(--paper);box-shadow:0 12px 32px rgba(0,0,0,.22);font-size:14px}
+.consent p{flex:1 1 260px}
+.consent a{color:var(--rose);text-decoration:underline;text-underline-offset:4px}
+.consent > div{display:flex;gap:10px;margin-left:auto}
+.consent .btn{min-height:44px;padding:0 22px}
+.consent-link{min-height:44px;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+
 /* the top of every page but home: the hero's silk under the title, a few petals */
 .banner{position:relative;overflow:hidden;text-align:center;padding:clamp(40px,6vw,76px) 0 clamp(32px,4.5vw,56px);
 background:url(/images/silk.webp) center/cover,var(--silk);border-bottom:1px solid var(--line)}

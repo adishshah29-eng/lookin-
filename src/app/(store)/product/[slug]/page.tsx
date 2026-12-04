@@ -61,6 +61,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             {p.cod_available && settings.cod_enabled && <p className="badge">Cash on Delivery available</p>}
             <Sizes key={p.id} sizes={p.product_variants} lowStock={LOW_STOCK} canOrder={ordersOpen()}
               whatsapp={whatsapp}
+              item={{ id: p.id, name: p.name, price: p.price }}
               message={{ name: p.name, url: `${siteUrl}/product/${p.slug}` }}>
               <SizeTable chart={chart} />
             </Sizes>

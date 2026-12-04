@@ -17,16 +17,27 @@ const ownOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
 // fresh page for every visitor (node_modules/next/dist/docs, "content-security-policy")
 const dev = process.env.NODE_ENV === "development";
 const razorpay = "https://*.razorpay.com";
+// Google Analytics, Google Ads and the Meta Pixel (src/lib/track.ts): allowed only once an ID is set
+const google = process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+const googleAds = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+const meta = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const googleHosts = "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
+const adHosts = "https://www.google.com https://www.google.co.in https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.g.doubleclick.net https://pagead2.googlesyndication.com";
+const when = (id: string | undefined, hosts: string) => (id ? ` ${hosts}` : "");
+const scripts = when(google, "https://*.googletagmanager.com") + when(googleAds, "https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com") + when(meta, "https://connect.facebook.net");
+const beacons = when(google, googleHosts) + when(googleAds, adHosts) + when(meta, "https://www.facebook.com https://connect.facebook.net");
+const frames = when(googleAds, "https://td.doubleclick.net https://www.googletagmanager.com") + when(meta, "https://www.facebook.com");
+
 const contentPolicy = [
   "default-src 'self'",
   // development only: React's error details, and the analytics script Vercel serves itself when live
-  `script-src 'self' 'unsafe-inline' ${razorpay}${dev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  `script-src 'self' 'unsafe-inline' ${razorpay}${dev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}${scripts}`,
   `style-src 'self' 'unsafe-inline' ${razorpay}`,
-  `img-src 'self' data: blob: ${razorpay} ${origin(process.env.NEXT_PUBLIC_SUPABASE_URL)}`,
+  `img-src 'self' data: blob: ${razorpay} ${origin(process.env.NEXT_PUBLIC_SUPABASE_URL)}${beacons}`,
   `font-src 'self' data: ${razorpay}`,
-  `connect-src 'self' ${razorpay}`,
-  `frame-src ${razorpay} https://www.google.com`,
-  `form-action 'self' ${razorpay}`,
+  `connect-src 'self' ${razorpay}${beacons}`,
+  `frame-src ${razorpay} https://www.google.com${frames}`,
+  `form-action 'self' ${razorpay}${when(meta, "https://www.facebook.com")}`,
   "object-src 'none'",
   "base-uri 'self'",
   // no other site may show the shop or admin inside a frame

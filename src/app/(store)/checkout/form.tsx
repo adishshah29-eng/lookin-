@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { priceCart, rupees, STATES } from "@/lib/cart";
 import { Lines, Totals, type CartData } from "../cart/lines";
 import { clearCart, useCart, useInBrowser } from "../cart/store";
 import { Icon } from "../icons";
 import { phoneKey } from "../track/lookup";
 import { tidyPhone } from "@/lib/phone";
+import { track } from "@/lib/track";
 import { confirmPayment, placeOrder, type Payment, type Placed } from "./actions";
 
 type Razorpay = new (options: Record<string, unknown>) => { open: () => void };
@@ -65,8 +66,17 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
   const allowed = { online, cod: !cart.codBlock };
   const method = allowed[chosen] ? chosen : allowed.online ? "online" : allowed.cod ? "cod" : null;
 
+  const bought = cart.lines.flatMap((l) => (l.variant ? [{ id: l.variant.productId, name: l.variant.name, price: l.variant.price, qty: l.qty }] : []));
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!ready || counted.current || !bought.length) return;
+    counted.current = true;
+    track("checkout", bought, cart.total);
+  });
+
   // Next keeps this page's state while another is shown: don't come back to a finished order
   useLayoutEffect(() => () => {
+    counted.current = false;
     setOpening("");
     setError("");
   }, []);
@@ -79,6 +89,8 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
     } catch {
       // the order page then asks for the number
     }
+    // once per order: only here does the browser learn that one was placed
+    track("purchase", bought, order.total, order.orderNumber);
     setOpening(order.orderNumber);
     router.push(`/order/${order.orderNumber}`);
     clearCart();

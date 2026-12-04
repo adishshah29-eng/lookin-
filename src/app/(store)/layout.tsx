@@ -5,6 +5,7 @@ import { ordersOpen } from "@/lib/server";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { cartData, getShop, siteUrl } from "@/lib/shop";
 import { CartButton } from "./cart/drawer";
+import { Consent, ConsentLink } from "./consent";
 import { JsonLd } from "./parts";
 import "./store.css";
 
@@ -88,12 +89,15 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <p>© 2026 {name}</p>
             <ul>
               {POLICIES.map(([page, text]) => <li key={page}><Link href={`/policies/${page}`}>{text}</Link></li>)}
+              <li><ConsentLink /></li>
             </ul>
           </div>
         </div>
       </footer>
       {/* page views on the shop only, never the admin; no cookies, counts only on Vercel */}
       <Analytics />
+      {/* Google and Meta tags, only after the visitor accepts */}
+      <Consent />
     </>
   );
 }

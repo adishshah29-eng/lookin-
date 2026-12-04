@@ -123,6 +123,10 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Homepage designs: Classic and five new ones, chosen on the admin's Design page with preview; checked in the browser at five widths and through the admin on a local stand-in (2026-11-30). Browser tests written (`layouts`, `cod-switch`) but not run, at the owner's request
 - [ ] Apply migration `20261130000100_home_layout.sql` to the real Supabase, so a design can be chosen (until then the shop shows Classic and previews work)
 - [ ] After real product photos are in, take the Design page's small pictures again *(they show the demo products)*
+- [x] Google Analytics, Google Ads and Meta Pixel built (2026-12-03): off until their IDs are set, loaded only after the visitor accepts, view / add to cart / checkout / purchase events. Checked locally with made-up IDs and the companies' scripts replaced
+- [ ] Add the client's IDs in Vercel (names in `.env.example`) and deploy; then confirm events in Google's and Meta's own test screens *(you / client)*
+- [ ] Client to confirm the privacy wording and consent notice meet their legal duties *(client)*
+- [ ] Later, if ads justify it: server-side purchase events (Meta Conversions API), which would also count paid orders whose browser closed early
 - [ ] Domain (v1 launch or v2)
 
 ## Log
