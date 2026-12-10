@@ -98,10 +98,11 @@ describe("confirming an order", () => {
 });
 
 describe("data rules", () => {
-  test("order numbers count up from LI-", async () => {
-    const a = await order(await newOrder("cod")), b = await order(await newOrder("cod"));
-    assert.match(a.order_number, /^LI-\d+$/);
-    assert.equal(Number(b.order_number.slice(3)), Number(a.order_number.slice(3)) + 1);
+  test("order numbers are LI- and six random characters that can't be confused", async () => {
+    const numbers = [];
+    for (let i = 0; i < 20; i++) numbers.push((await order(await newOrder("cod"))).order_number);
+    for (const n of numbers) assert.match(n, /^LI-[2-9A-HJKMNP-Z]{6}$/, n);
+    assert.equal(new Set(numbers).size, numbers.length);
   });
   test("the database refuses negative stock, wrong totals, bad phones and pincodes", async () => {
     await assert.rejects(db.query("update product_variants set stock = -1 where id = $1", [SIZE]));
@@ -162,7 +163,7 @@ describe("who can do what", () => {
     for (const sql of [
       "select is_admin()", "select hit_limit('x', 1, interval '1 hour')", `select confirm_order('${id}', 'x')`,
       "update products set price = 1", "delete from product_variants", "insert into categories (name, slug) values ('x', 'x')",
-      "update settings set shop_name = 'x'", "select nextval('order_number_seq')",
+      "update settings set shop_name = 'x'", "select new_order_number()",
     ]) await assert.rejects(db.query(sql), /permission denied/, sql);
   });
   test("a signed-in user who is not an admin gets nothing extra", async () => {

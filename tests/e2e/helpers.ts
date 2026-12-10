@@ -61,7 +61,7 @@ export async function codOrder(page: Page, phone = newPhone(), slug = "indigo-a-
   await fillCheckout(page, phone);
   await page.getByText("Cash on delivery", { exact: true }).click();
   await page.getByRole("button", { name: "Place cash on delivery order" }).click();
-  await expect(page).toHaveURL(/\/order\/LI-\d+/);
+  await expect(page).toHaveURL(/\/order\/LI-[A-Z0-9]+/);
   return { number: page.url().split("/").pop()!, phone };
 }
 

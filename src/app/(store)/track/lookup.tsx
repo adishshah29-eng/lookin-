@@ -64,7 +64,7 @@ function Search({ orderNumber = "", whatsapp }: Props) {
             startTransition(() => action(data));
           }}
         >
-          <label>Order number<input name="number" defaultValue={orderNumber} placeholder="LI-1001" required maxLength={20} autoCapitalize="characters" /></label>
+          <label>Order number<input name="number" defaultValue={orderNumber} placeholder="LI-7KX4PQ" required maxLength={20} autoCapitalize="characters" /></label>
           <label key={phone}>Mobile number<input name="phone" type="tel" inputMode="tel" autoComplete="tel-national" defaultValue={phone} required maxLength={18} /></label>
           {state.error && <p role="alert" className="warn">{state.error}</p>}
           <button className="btn" disabled={busy}>{busy ? "Looking…" : "Show my order"}</button>

@@ -29,6 +29,7 @@ describe("status steps", () => {
 describe("admin search", () => {
   test("reads order numbers", () => {
     for (const q of [" li-1004 ", "LI 1004", "li1004", "1004"]) assert.deepEqual(searchTerm(q), { number: "LI-1004" }, q);
+    for (const q of ["LI-7KX4PQ", "li 7kx4pq", "7kx4pq", " 7KX4PQ "]) assert.deepEqual(searchTerm(q), { number: "LI-7KX4PQ" }, q);
   });
   test("reads parts of phone numbers", () => {
     assert.deepEqual(searchTerm("98765"), { phone: "98765" });
@@ -74,9 +75,10 @@ describe("courier fields", () => {
 describe("order lookup", () => {
   test("understands every way of writing the number", () => {
     for (const number of ["li-1001", "LI1001", "1001", " li 1001 "]) assert.equal(lookupInput.parse({ number, phone: "+91 9876543210" }).number, "LI-1001", number);
+    for (const number of ["li-7kx4pq", "LI7KX4PQ", "7kx4pq", " li 7KX4PQ "]) assert.equal(lookupInput.parse({ number, phone: "9876543210" }).number, "LI-7KX4PQ", number);
   });
   test("refuses short numbers, long numbers, patterns and bad phones", () => {
-    for (const number of ["LI-1", "LI-1234567890", "LI-%", "LI-10*1", ""]) assert.equal(lookupInput.safeParse({ number, phone: "9876543210" }).success, false, number);
+    for (const number of ["LI-1", "LI-1234567890", "LI-%", "LI-10*1", "", "LI-7KX4P", "LI-7KX4PQR", "LI-OOOOOO", "LI-7KX4P%"]) assert.equal(lookupInput.safeParse({ number, phone: "9876543210" }).success, false, number);
     for (const phone of ["123", "", "98765"]) assert.equal(lookupInput.safeParse({ number: "LI-1001", phone }).success, false, phone);
     assert.equal(lookupInput.safeParse({ number: null, phone: null }).success, false);
   });

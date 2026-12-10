@@ -113,7 +113,7 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Migration `20261129000100_cod_stock.sql` applied to the real Supabase and checked (2026-11-29): a cash order without enough stock is now refused
 - [ ] In the Razorpay dashboard, check that payments are captured automatically *(you)*
 - [ ] Fake cash orders: decide on phone verification, a bot check or accept-first ([ASK.md](ASK.md) A13)
-- [ ] Later, if wanted: a "check payment with Razorpay" button for orders stuck at "Payment pending"; clearing out old unpaid orders; order numbers that can't be guessed; running the tests automatically on GitHub
+- [ ] Later, if wanted: a "check payment with Razorpay" button for orders stuck at "Payment pending"; clearing out old unpaid orders; running the tests automatically on GitHub
 - [x] Security check (2026-11-30) on a local stand-in and its fixes: photo contents checked, content policy and other headers, `/.well-known/security.txt`, size limit on the payment webhook, visitor address for limits
 - [x] Razorpay's payment window opened with test keys under the new content policy, on this computer (owner, 2026-11-30)
 - [x] Migration `20261130000000_signed_out_admin.sql` applied to the real Supabase (2026-11-30): signing out ends admin access at once. Rule and permissions checked, `npm run db:verify` passes
@@ -121,6 +121,8 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Live site checked after deploying (2026-11-30): new headers and `security.txt` served, `Access-Control-Allow-Origin: *` gone, no browser errors on the home, product, contact and checkout pages
 - [x] Cash on delivery: one shop-wide switch on the admin Home (it replaced the tick box in Settings), with a warning when online payment is not live (2026-11-30)
 - [x] Homepage designs: Classic and five new ones, chosen on the admin's Design page with preview; checked in the browser at five widths and through the admin on a local stand-in (2026-11-30). Browser tests written (`layouts`, `cod-switch`) but not run, at the owner's request
+- [x] Order numbers that can't be guessed: LI- and six random characters, like LI-7KX4PQ (2026-12-10); old LI-1001 numbers still work
+- [ ] Apply migration `20261210000000_order_numbers.sql` to the real Supabase (until then new orders keep counting from LI-1001)
 - [ ] Apply migration `20261130000100_home_layout.sql` to the real Supabase, so a design can be chosen (until then the shop shows Classic and previews work)
 - [ ] After real product photos are in, take the Design page's small pictures again *(they show the demo products)*
 - [x] Google Analytics, Google Ads and Meta Pixel built (2026-12-03): off until their IDs are set, loaded only after the visitor accepts, view / add to cart / checkout / purchase events. Checked locally with made-up IDs and the companies' scripts replaced
@@ -160,3 +162,4 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-30 | Cash on delivery master switch and five new homepage designs with an admin Design page. Not yet committed. |
 | 2026-12-10 | Only the LOOK IN® lettering from the client's logo (Logo.pdf), cut out with no redrawing, in the header and footer; the yellow "KURTI & GOWNS" box, red lines and "Stay Beautiful" left out at the owner's request. The footer's old tagline removed. Not yet committed. |
 | 2026-12-10 | Seller details from the GST certificate (Aarvi Enterprises, proprietor, GSTIN, registered address) in the footer, Contact, Terms and Privacy; grievance officer on Contact; "Inclusive of all taxes", country of origin and "Sold by" on product pages. Not yet committed. |
+| 2026-12-10 | Order numbers that can't be guessed (migration written and tested; not yet applied to the real Supabase). Committed and pushed. |

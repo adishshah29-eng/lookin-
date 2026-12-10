@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { whatsappLink } from "@/lib/catalogue";
+import { ORDER_NUMBER } from "@/lib/orders";
 import { getShop } from "@/lib/shop";
 import { Banner } from "../../parts";
 import { Lookup } from "../../track/lookup";
@@ -25,7 +26,7 @@ export default function OrderPage({ params }: PageProps<"/order/[orderNumber]">)
 
 async function Order({ params }: { params: PageProps<"/order/[orderNumber]">["params"] }) {
   const [{ orderNumber }, { settings }] = await Promise.all([params, getShop()]);
-  const number = /^LI-\d{4,9}$/i.test(orderNumber) ? orderNumber.toUpperCase() : "";
+  const number = ORDER_NUMBER.test(orderNumber.toUpperCase()) ? orderNumber.toUpperCase() : "";
   // a key per order, so moving between orders starts afresh
   return <Lookup key={number} orderNumber={number} whatsapp={whatsappLink(String(settings.whatsapp_number))} />;
 }

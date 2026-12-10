@@ -41,14 +41,19 @@ export const FILTERS: [key: string, label: string, statuses: Status[] | null][] 
   ["all", "All", null],
 ];
 
+/** An order number: LI- and six random characters (new_order_number in the database), or LI-1001 style from before. */
+export const ORDER_NUMBER = /^LI-(\d{4,9}|[2-9A-HJKMNP-Z]{6})$/;
+
 /** What the owner typed in the search box: an order number, or part of a phone number. */
 export function searchTerm(typed: string): { number: string } | { phone: string } | null {
   const q = typed.trim();
-  const number = q.match(/^li[\s-]*(\d+)$/i);
-  if (number) return { number: `LI-${number[1]}` };
+  const number = q.match(/^li[\s-]*([a-z\d]+)$/i);
+  if (number) return { number: `LI-${number[1].toUpperCase()}` };
+  // six characters with a letter are a new order number typed without LI-
+  if (/^[a-z\d]{6}$/i.test(q) && /[a-z]/i.test(q)) return { number: `LI-${q.toUpperCase()}` };
   const digits = q.replace(/\D/g, "");
   if (!digits) return null;
-  // four digits could be either; order numbers are shorter than phone numbers
+  // four digits could be either; old order numbers are shorter than phone numbers
   return digits === q && digits.length === 4 ? { number: `LI-${digits}` } : { phone: digits.slice(-10) };
 }
 
@@ -93,6 +98,6 @@ export const courierInput = z.object({
 
 /** What a customer gives to see their order. */
 export const lookupInput = z.object({
-  number: z.string().trim().transform((v) => v.toUpperCase().replace(/^(LI)?[\s-]*/, "LI-")).pipe(z.string().regex(/^LI-\d{4,9}$/, "Enter your order number, like LI-1001.")),
+  number: z.string().trim().transform((v) => v.toUpperCase().replace(/^(LI)?[\s-]*/, "LI-")).pipe(z.string().regex(ORDER_NUMBER, "Enter your order number, like LI-7KX4PQ.")),
   phone: z.string().transform(tidyPhone).pipe(z.string().regex(/^[6-9]\d{9}$/, "Enter the 10-digit mobile number used for the order.")),
 });
