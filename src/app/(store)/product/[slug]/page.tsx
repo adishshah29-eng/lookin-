@@ -1,3 +1,4 @@
+import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,7 +36,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const category = categories.find((c) => c.id === p.category_id);
   const chart = p.size_chart ?? (settings.size_chart as SizeChart);
   const exchange = published(settings.exchange_policy);
-  const facts = [["Fabric", p.fabric], ["Care", p.care], ["Fit", p.fit_notes]].filter(([, value]) => value);
+  // shortcut: every kurti is taken as made in India; add a per-product field if an imported one is ever sold
+  const facts = [["Fabric", p.fabric], ["Care", p.care], ["Fit", p.fit_notes], ["Country of origin", "India"], ["Sold by", BUSINESS.tradeName]]
+    .filter(([, value]) => value);
   const shots = p.product_images.map((i) => ({ src: photoSrc(i.storage_path), alt: photoLabel(p, i.alt) }));
   const categoryPath = category && `/category/${category.slug}`;
 
@@ -57,6 +60,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <div className="product-info">
             <h1>{p.name}</h1>
             <Price price={p.price} was={p.compare_at_price} />
+            <p className="tax">Inclusive of all taxes</p>
             <Colour name={p.colour_name} hex={p.colour_hex} />
             {p.cod_available && settings.cod_enabled && <p className="badge">Cash on Delivery available</p>}
             <Sizes key={p.id} sizes={p.product_variants} lowStock={LOW_STOCK} canOrder={ordersOpen()}

@@ -158,3 +158,5 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 | 2026-11-29 | Blog section built and 18 draft guides written; none published. Not yet committed. |
 | 2026-11-30 | Security check run and its findings fixed. Database part applied to the real Supabase; committed, pushed and checked live. |
 | 2026-11-30 | Cash on delivery master switch and five new homepage designs with an admin Design page. Not yet committed. |
+| 2026-12-10 | Only the LOOK IN® lettering from the client's logo (Logo.pdf), cut out with no redrawing, in the header and footer; the yellow "KURTI & GOWNS" box, red lines and "Stay Beautiful" left out at the owner's request. The footer's old tagline removed. Not yet committed. |
+| 2026-12-10 | Seller details from the GST certificate (Aarvi Enterprises, proprietor, GSTIN, registered address) in the footer, Contact, Terms and Privacy; grievance officer on Contact; "Inclusive of all taxes", country of origin and "Sold by" on product pages. Not yet committed. |

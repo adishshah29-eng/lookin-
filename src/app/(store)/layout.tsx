@@ -1,5 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
+import Image from "next/image";
 import Link from "next/link";
+import { BUSINESS } from "@/lib/business";
 import { getPosts } from "@/lib/posts";
 import { ordersOpen } from "@/lib/server";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
@@ -45,7 +47,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
       <nav aria-label="Main">
         <div className="wrap bar">
-          <Link href="/" className="mark">{name.toUpperCase()}</Link>
+          {/* only the LOOK IN® lettering cut from the client's logo: the yellow box clashes with the site */}
+          <Link href="/" className="logo"><Image src="/images/logo-wordmark.png" alt={name} width={1224} height={384} priority /></Link>
           <ul>
             {links.map(([href, text]) => <li key={href}><Link href={href}>{text}</Link></li>)}
           </ul>
@@ -59,10 +62,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <div className="wrap">
           <div className="cols">
             <div>
-              <p className="mark">{name.toUpperCase()}</p>
-              <p className="tagline">Timeless Elegance. Always You.</p>
+              {/* the LOOK IN® lettering from the client's logo, as in the header */}
+              <Image className="logo" src="/images/logo-wordmark.png" alt={name} width={1224} height={384} />
               <address>
-                {[settings.shop_address, settings.contact_phone, settings.contact_email]
+                {[settings.shop_address || BUSINESS.address, settings.contact_phone, settings.contact_email]
                   .filter(Boolean)
                   .map((line) => <div key={line}>{line}</div>)}
               </address>
@@ -86,7 +89,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             </div>
           </div>
           <div className="legal">
-            <p>© 2026 {name}</p>
+            <p>© 2026 {name} · {BUSINESS.tradeName} (Proprietor: {BUSINESS.proprietor}) · GSTIN {BUSINESS.gstin}</p>
             <ul>
               {POLICIES.map(([page, text]) => <li key={page}><Link href={`/policies/${page}`}>{text}</Link></li>)}
               <li><ConsentLink /></li>

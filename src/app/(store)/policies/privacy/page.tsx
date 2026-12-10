@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BUSINESS } from "@/lib/business";
 import { getShop } from "@/lib/shop";
 import { Doc } from "../../parts";
 import { pageMeta } from "@/lib/seo";
@@ -12,7 +13,7 @@ export default async function Privacy() {
   const name: string = (await getShop()).settings.shop_name;
   return (
     <Doc title="Privacy policy">
-      <p>This page says what {name} does with your details.</p>
+      <p>This page says what {name} does with your details. {name} is a brand of {BUSINESS.tradeName} (proprietor {BUSINESS.proprietor}), {BUSINESS.address}, which is responsible for your details.</p>
 
       <h2>What we collect</h2>
       <p>Only what you type when you order: your name, mobile number, delivery address, email address if you add one, and any note for the shop. We also keep what you ordered, what you paid and the status of the order.</p>
@@ -41,6 +42,7 @@ export default async function Privacy() {
 
       <h2>Your choices</h2>
       <p>You can ask to see, correct or delete your details. <Link href="/contact">Contact us</Link> with your order number. Some records may have to be kept by law.</p>
+      <p>For a complaint about how we handle your details, write to our <Link href="/contact#grievance">grievance officer</Link>, {BUSINESS.proprietor}.</p>
     </Doc>
   );
 }
