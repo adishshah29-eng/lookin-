@@ -1,12 +1,12 @@
 import Image from "next/image";
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { layoutId, LAYOUTS } from "@/lib/layouts";
 import { ActionForm } from "../../action-form";
 import { PageHead } from "../page-head";
 import { setLayout } from "./actions";
 
 export default async function Design() {
-  const db = await requireAdmin();
+  const db = await pageDb();
   const { data, error } = await db.from("settings").select("*").single();
   if (error) throw new Error(`Could not load the designs: ${error.message}`);
   // false until the database has the column (supabase/migrations)

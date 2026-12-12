@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { imageUrl, rupees } from "@/lib/shop";
 import { ActionForm } from "../../action-form";
 import { PageHead } from "../page-head";
 import { setActive } from "./actions";
 
 export default async function Products() {
-  const db = await requireAdmin();
+  const db = await pageDb();
   const { data: products, error } = await db
     .from("products")
     .select("id, name, colour_name, price, is_active, product_images(storage_path, position), product_variants(stock)")

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { FILTERS, searchTerm } from "@/lib/orders";
 import { AdminIcon } from "../icons";
 import { PageHead } from "../page-head";
@@ -8,7 +8,7 @@ import { ORDER_ROW, OrderList, type OrderRowData } from "./row";
 const LIMIT = 100;
 
 export default async function Orders({ searchParams }: PageProps<"/admin/orders">) {
-  const db = await requireAdmin();
+  const db = await pageDb();
   const query = await searchParams;
   const typed = typeof query.q === "string" ? query.q : "";
   const term = searchTerm(typed);

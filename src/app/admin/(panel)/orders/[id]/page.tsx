@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { rupees } from "@/lib/cart";
 import { whatsappLink } from "@/lib/catalogue";
 import {
@@ -30,7 +30,7 @@ function CourierFields({ order }: { order: Courier }) {
 
 /** One order, laid out as Shopify does: items and payment on the left; notes, customer and address on the right. */
 export default async function Order({ params }: PageProps<"/admin/orders/[id]">) {
-  const db = await requireAdmin();
+  const db = await pageDb();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const [{ data: o, error }, settings] = await Promise.all([

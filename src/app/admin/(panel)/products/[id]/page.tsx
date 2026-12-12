@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { imageUrl } from "@/lib/shop";
 import { PageHead } from "../../page-head";
 import { saveProduct } from "../actions";
@@ -9,7 +9,7 @@ import { ProductForm, type EditableProduct } from "../product-form";
 import { Photos } from "./photos";
 
 export default async function EditProduct({ params, searchParams }: PageProps<"/admin/products/[id]">) {
-  const db = await requireAdmin();
+  const db = await pageDb();
   const { id } = await params;
   const { saved } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();

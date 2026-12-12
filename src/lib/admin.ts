@@ -17,3 +17,14 @@ export async function requireAdmin() {
   }
   redirect("/admin/login");
 }
+
+/**
+ * For admin pages only: skips the sign-in check so the page's own queries start at once.
+ * The panel layout runs requireAdmin() beside the page, and Row Level Security refuses a non-admin's queries anyway.
+ * Server actions must still call requireAdmin().
+ */
+export async function pageDb() {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!token) redirect("/admin/login");
+  return userClient(token);
+}

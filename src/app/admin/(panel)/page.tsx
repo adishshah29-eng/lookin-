@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { rupees } from "@/lib/cart";
 import { monthStart } from "@/lib/orders";
 import { razorpayKeys } from "@/lib/server";
@@ -12,7 +12,7 @@ import { setCod } from "./settings/actions";
 const LOW = 2;
 
 export default async function Dashboard() {
-  const db = await requireAdmin();
+  const db = await pageDb();
   await connection(); // "this month" is worked out when the page is asked for
   const since = monthStart(new Date()).toISOString();
   const [month, open, flagged, products, settings] = await Promise.all([

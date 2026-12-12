@@ -1,8 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { requireAdmin } from "@/lib/admin";
 import { signOut } from "../actions";
 import { AdminIcon } from "./icons";
 import { Tabs } from "./tabs";
+
+// the sign-in check runs here, beside the page, instead of before it
+async function Guard() {
+  await requireAdmin();
+  return null;
+}
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -24,6 +31,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
       </header>
       <div className="shell">
         <Suspense fallback={null}>
+          <Guard />
           <Tabs />
         </Suspense>
         <main className="panel">{children}</main>

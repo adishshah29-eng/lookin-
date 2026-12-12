@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { signOut } from "../../actions";
 import { PageHead } from "../page-head";
 import { SettingsForm, type SettingsValues } from "./form";
 
 export default async function Settings({ searchParams }: PageProps<"/admin/settings">) {
-  const db = await requireAdmin();
+  const db = await pageDb();
   const { saved } = await searchParams;
   const [shop, alerts] = await Promise.all([
     db.from("settings").select("*").single(),

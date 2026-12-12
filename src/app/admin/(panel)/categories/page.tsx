@@ -1,10 +1,10 @@
-import { requireAdmin } from "@/lib/admin";
+import { pageDb } from "@/lib/admin";
 import { ActionForm } from "../../action-form";
 import { PageHead } from "../page-head";
 import { addCategory, deleteCategory, moveCategory, saveCategory } from "./actions";
 
 export default async function Categories() {
-  const db = await requireAdmin();
+  const db = await pageDb();
   const { data: categories, error } = await db
     .from("categories")
     .select("id, name, show_on_home, products(count)")
