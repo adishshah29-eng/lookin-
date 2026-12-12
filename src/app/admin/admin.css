@@ -250,3 +250,22 @@ border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(
 .admin .customers-grid .date{grid-area:date;color:var(--mid)}
 }
 @media(max-width:700px){.admin .card-bar > .filters{flex-basis:100%}}
+
+/* inventory */
+.admin .inv-name{padding:12px 12px 4px;border-top:1px solid #ebebeb;font-size:14px}
+.admin .inv-product:first-child .inv-name{border-top:0}
+.admin .inv-row{display:grid;grid-template-columns:52px 90px auto minmax(0,1fr);align-items:center;gap:8px 12px;padding:4px 12px 8px}
+.admin .inv-size{font-weight:650}
+.admin .inv-nudge{display:flex;gap:6px}
+.admin .inv-nudge button{min-width:36px;padding:0 10px}
+.admin .inv-set{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-end}
+.admin .inv-set .contents{display:contents}
+@media(max-width:700px){.admin .inv-row{grid-template-columns:44px minmax(0,1fr) auto}.admin .inv-set{grid-column:1/-1;justify-content:flex-start}}
+.admin .history-grid{grid-template-columns:minmax(0,1fr) 70px 70px minmax(0,1.2fr) 130px}
+@media(max-width:899px){
+.admin .history-grid{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"kurti change left" "reason reason reason" "date date date";gap:2px 12px;padding:12px}
+.admin .history-grid > :nth-child(1){grid-area:kurti}.admin .history-grid > :nth-child(2){grid-area:change}.admin .history-grid > :nth-child(3){grid-area:left}
+.admin .history-grid .reason{grid-area:reason}.admin .history-grid .date{grid-area:date}
+}
+.admin .inv-set select{width:auto;flex:1 1 140px;min-width:0;max-width:200px}
+.admin .inv-set{flex-wrap:nowrap}

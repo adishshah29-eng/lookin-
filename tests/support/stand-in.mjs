@@ -113,6 +113,7 @@ export async function startStandIn(port) {
       const ARGS = {
         create_manual_order: ["p_customer_name", "p_phone", "p_address_line1", "p_address_line2", "p_city", "p_state", "p_pincode", "p_notes", "p_payment", "p_shipping", "p_lines"],
         record_return: ["p_order_id", "p_kind", "p_reason", "p_refund", "p_restock", "p_lines"],
+        adjust_stock: ["p_variant", "p_mode", "p_amount", "p_reason"],
       };
       if (ARGS[fn]) {
         const params = ARGS[fn].map((k, i) => "$" + (i + 1) + (k === "p_lines" ? "::jsonb" : ""));

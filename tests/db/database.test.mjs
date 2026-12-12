@@ -299,8 +299,55 @@ describe("customers", () => {
   });
 });
 
+describe("stock history", () => {
+  const adjust = (mode, amount, reason = "") => one("select adjust_stock($1, $2, $3, $4) as v", [SIZE, mode, amount, reason]);
+  const log = () => rows("select change, stock_after, reason from stock_events order by created_at, id");
+  const asAdmin = async () => {
+    await as("");
+    await db.exec(`insert into admin_users values ('${ADMIN}') on conflict do nothing`);
+    await as("authenticated", ADMIN, SESSION);
+  };
+
+  test("every change is logged, whoever made it: a sale takes stock, a manual change carries its reason", async () => {
+    await as("");
+    await db.exec("delete from stock_events");
+    await confirm(await newOrder("cod", [[SIZE, 2]])); // 3 -> 1
+    await asAdmin();
+    assert.equal((await adjust("add", 5, "Received from tailor")).v, 6);
+    assert.equal((await adjust("set", 4)).v, 4);
+    await as("");
+    assert.deepEqual(await log(), [
+      { change: -2, stock_after: 1, reason: null },
+      { change: 5, stock_after: 6, reason: "Received from tailor" },
+      { change: -2, stock_after: 4, reason: "Manual adjustment" },
+    ]);
+  });
+  test("a change of nothing is not logged, nor is a size rename", async () => {
+    await as("");
+    await db.exec("delete from stock_events");
+    await db.exec(`update product_variants set stock = stock where id = '${SIZE}'; update product_variants set size = 'M2' where id = '${SIZE}'`);
+    assert.equal((await log()).length, 0);
+    await db.exec(`update product_variants set size = 'M' where id = '${SIZE}'`);
+  });
+  test("stock can never go below zero, and only an admin may adjust or read the log", async () => {
+    await asAdmin();
+    await assert.rejects(adjust("add", -99), /below zero/);
+    await assert.rejects(adjust("set", -1), /below zero/);
+    await assert.rejects(adjust("twist", 1), /bad mode/);
+    await assert.rejects(one("select adjust_stock('00000000-0000-0000-0000-0000000000ee', 'add', 1, '') as v"), /unknown size/);
+    await as("");
+    await db.exec("delete from admin_users");
+    await as("authenticated", ADMIN, SESSION);
+    await assert.rejects(adjust("add", 1), /not allowed/);
+    assert.equal((await rows("select * from stock_events")).length, 0);
+    await as("anon");
+    await assert.rejects(adjust("add", 1), /permission denied/);
+    await assert.rejects(db.query("select * from stock_events"), /permission denied/);
+  });
+});
+
 describe("who can do what", () => {
-  const privateTables = ["orders", "order_items", "order_events", "order_returns", "customers", "customer_summary", "private_settings", "admin_users", "rate_hits"];
+  const privateTables = ["orders", "order_items", "order_events", "order_returns", "customers", "customer_summary", "stock_events", "private_settings", "admin_users", "rate_hits"];
   test("a visitor sees active products only and nothing private", async () => {
     const id = await newOrder("cod");
     await as("anon");

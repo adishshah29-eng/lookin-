@@ -17,7 +17,7 @@ export default async function Products() {
 
   return (
     <>
-      <PageHead title="Products" actions={<Link href="/admin/products/new" className="button">Add product</Link>} />
+      <PageHead title="Products" actions={<><Link href="/admin/inventory" className="ghost">Inventory</Link><Link href="/admin/products/new" className="button">Add product</Link></>} />
       <div className="card flush">
         {products.length === 0 ? (
           <p className="hint p-4">No products yet. Tap “Add product” to add your first kurti.</p>
