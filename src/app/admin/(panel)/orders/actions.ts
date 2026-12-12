@@ -1,8 +1,10 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
+import { readManualOrder, readReturn } from "@/lib/manual";
 import { canCancel, canSetPayment, courierInput, nextSteps, parseTags, type PaymentStatus, type Status } from "@/lib/orders";
 import type { ActionState } from "../../action-form";
 
@@ -160,3 +162,41 @@ async function bulk(form: FormData, from: Status, to: Status) {
 }
 export const bulkPacked = async (form: FormData) => bulk(form, "placed", "packed");
 export const bulkDelivered = async (form: FormData) => bulk(form, "shipped", "delivered");
+
+/** An order typed in by hand. The database takes the stock and makes the order in one step, or refuses. */
+export async function createManualOrder(_: ActionState, form: FormData): Promise<ActionState> {
+  const db = await requireAdmin();
+  const read = readManualOrder(form);
+  if (!read.ok) return { error: read.error };
+  const { customer: c, payment, shipping, lines } = read.data;
+  const made = await db.rpc("create_manual_order", {
+    p_customer_name: c.name, p_phone: c.phone, p_address_line1: c.address1, p_address_line2: c.address2, p_city: c.city,
+    p_state: c.state, p_pincode: c.pincode, p_notes: c.notes, p_payment: payment, p_shipping: shipping, p_lines: lines,
+  });
+  if (made.error) {
+    const stock = made.error.message.match(/out_of_stock: (.*)/);
+    return { error: stock ? `Not enough stock: ${stock[1]}. Lower the quantity or restock it first.` : failed(made.error.message).error };
+  }
+  updateTag("shop"); // the stock changed
+  redirect(`/admin/orders/${made.data}`);
+}
+
+/** A return or exchange on a delivered order. Stock and the returned counts change in the database together. */
+export async function recordReturn(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const db = await requireAdmin();
+  const items = await db.from("order_items").select("id").eq("order_id", uuid(id));
+  if (items.error) return failed(items.error.message);
+  const read = readReturn(form, items.data.map((i) => i.id));
+  if (!read.ok) return { error: read.error };
+  const { kind, reason, refund, restock, lines } = read.data;
+  const done = await db.rpc("record_return", { p_order_id: id, p_kind: kind, p_reason: reason, p_refund: refund, p_restock: restock, p_lines: lines });
+  if (done.error) {
+    const m = done.error.message;
+    return { error: m.includes("too many") ? "More pieces than were bought (or already returned)."
+      : m.includes("refund too large") ? "The refund is more than what is left to refund on this order."
+      : m.includes("not delivered") ? CHANGED.error : failed(m).error };
+  }
+  if (restock) updateTag("shop");
+  refresh();
+  return ok;
+}

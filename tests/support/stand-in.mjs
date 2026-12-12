@@ -110,6 +110,14 @@ export async function startStandIn(port) {
       const a = body ? JSON.parse(body) : {};
       if (fn === "confirm_order") return [200, (await db.query("select confirm_order($1, $2) as v", [a.p_order_id, a.p_payment_id ?? null])).rows[0].v];
       if (fn === "hit_limit") return [200, (await db.query("select hit_limit($1, $2, $3::interval) as v", [a.p_key, a.p_max, a.p_window])).rows[0].v];
+      const ARGS = {
+        create_manual_order: ["p_customer_name", "p_phone", "p_address_line1", "p_address_line2", "p_city", "p_state", "p_pincode", "p_notes", "p_payment", "p_shipping", "p_lines"],
+        record_return: ["p_order_id", "p_kind", "p_reason", "p_refund", "p_restock", "p_lines"],
+      };
+      if (ARGS[fn]) {
+        const params = ARGS[fn].map((k, i) => "$" + (i + 1) + (k === "p_lines" ? "::jsonb" : ""));
+        return [200, (await db.query(`select ${fn}(${params.join(",")}) as v`, ARGS[fn].map((k) => (k === "p_lines" ? JSON.stringify(a[k]) : a[k])))).rows[0].v];
+      }
       if (fn === "is_admin") return [200, (await db.query("select is_admin() as v")).rows[0].v];
       return [404, { message: "no such function" }];
     }

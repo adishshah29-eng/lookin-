@@ -12,12 +12,12 @@ import {
 import { photoSrc } from "@/lib/shop";
 import { ActionForm } from "../../../action-form";
 import { PageHead } from "../../page-head";
-import { changeStatus, clearAttention, returnStock, saveCourier, saveNotes, saveTags, setPayment } from "../actions";
+import { changeStatus, clearAttention, recordReturn, returnStock, saveCourier, saveNotes, saveTags, setPayment } from "../actions";
 import { DeliveryBadge, PaymentBadge } from "../row";
 import { Copy } from "./copy";
 
 type Courier = { courier_name: string; tracking_number: string; tracking_url: string };
-type Item = { id: string; product_name: string; size: string; colour_name: string; image_path: string | null; unit_price: number; qty: number; stock_deducted: boolean };
+type Item = { id: string; product_name: string; size: string; colour_name: string; image_path: string | null; unit_price: number; qty: number; stock_deducted: boolean; returned_qty: number };
 
 function CourierFields({ order }: { order: Courier }) {
   return (
@@ -34,12 +34,13 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
   const db = await pageDb();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [{ data: o, error }, settings, events] = await Promise.all([
-    db.from("orders").select("*, order_items(id, product_name, size, colour_name, image_path, unit_price, qty, stock_deducted)").eq("id", id).maybeSingle(),
+  const [{ data: o, error }, settings, events, returns] = await Promise.all([
+    db.from("orders").select("*, order_items(id, product_name, size, colour_name, image_path, unit_price, qty, stock_deducted, returned_qty)").eq("id", id).maybeSingle(),
     db.from("settings").select("shop_name").single(),
     db.from("order_events").select("id, message, created_at").eq("order_id", id).order("created_at", { ascending: false }),
+    db.from("order_returns").select("id, kind, reason, refund_amount, restocked, created_at").eq("order_id", id).order("created_at", { ascending: false }),
   ]);
-  if (error || settings.error || events.error) throw new Error(`Could not load the order: ${(error ?? settings.error ?? events.error)!.message}`);
+  if (error || settings.error || events.error || returns.error) throw new Error(`Could not load the order: ${(error ?? settings.error ?? events.error ?? returns.error)!.message}`);
   if (!o) notFound();
 
   const status = o.status as Status;
@@ -73,7 +74,7 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
                   <span className="thumb big">{i.image_path ? <Image src={photoSrc(i.image_path)} alt="" fill sizes="48px" /> : "No photo"}</span>
                   <span className="min-w-0 flex-1">
                     <b className="block font-[550]">{i.product_name}</b>
-                    <span className="hint block">{[`Size ${i.size}`, i.colour_name].filter(Boolean).join(" · ")}</span>
+                    <span className="hint block">{[`Size ${i.size}`, i.colour_name, i.returned_qty ? `${i.returned_qty} returned` : ""].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className="hint tabular-nums">{rupees(i.unit_price)} × {i.qty}</span>
                   <span className="w-20 text-right tabular-nums">{rupees(i.unit_price * i.qty)}</span>
@@ -165,6 +166,39 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
                 <button className="ghost justify-self-start">Cancel order</button>
               </ActionForm>
             </details>
+          )}
+
+          {(returns.data.length > 0 || status === "delivered") && (
+            <section className="card grid gap-3">
+              <h2>Returns and exchanges</h2>
+              {returns.data.map((r) => (
+                <p key={r.id} className="hint">
+                  <b className="font-[550] capitalize text-[#303030]">{r.kind}</b> · {when(r.created_at)}
+                  {r.refund_amount > 0 && ` · refund ${rupees(r.refund_amount)} to give back`}{r.restocked && " · back in stock"}{r.reason && ` · ${r.reason}`}
+                </p>
+              ))}
+              {status === "delivered" && items.some((i) => i.qty > i.returned_qty) && (
+                <details>
+                  <summary className="check">Record a return or exchange</summary>
+                  <ActionForm action={recordReturn.bind(null, id)} className="grid gap-3 pt-2">
+                    {items.filter((i) => i.qty > i.returned_qty).map((i) => (
+                      <label key={i.id} className="flex items-center gap-3">
+                        <input name={`qty_${i.id}`} type="number" min={0} max={i.qty - i.returned_qty} defaultValue={0} aria-label={`Pieces of ${i.product_name} size ${i.size} that came back`} className="!w-16" />
+                        <span>{i.product_name} · {i.size} <span className="hint">(up to {i.qty - i.returned_qty})</span></span>
+                      </label>
+                    ))}
+                    <label className="field">What is it
+                      <select name="kind" defaultValue="return"><option value="return">Return</option><option value="exchange">Exchange (place the new order separately)</option></select>
+                    </label>
+                    <label className="field">Reason<input name="reason" maxLength={300} /></label>
+                    <label className="field">Refund to give back (₹)<input name="refund" inputMode="decimal" placeholder="0" /></label>
+                    <label className="check"><input type="checkbox" name="restock" defaultChecked />Put the pieces back in stock</label>
+                    <p className="hint">This records the return. Sending the money back is still done in Razorpay or by hand, then use “Mark refunded” above.</p>
+                    <button className="ghost justify-self-start">Record</button>
+                  </ActionForm>
+                </details>
+              )}
+            </section>
           )}
 
           <section className="card grid gap-3">

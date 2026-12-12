@@ -169,8 +169,96 @@ describe("order timeline and tags", () => {
   });
 });
 
+describe("orders typed in by hand, and returns", () => {
+  const asAdmin = async () => {
+    await as("");
+    await db.exec(`insert into admin_users values ('${ADMIN}') on conflict do nothing`);
+    await as("authenticated", ADMIN, SESSION);
+  };
+  const manual = (lines, payment = "cod", shipping = 8000) => one(
+    `select create_manual_order('Asha', '9876543210', '12 Road', '', 'Surat', 'Gujarat', '395001', '', $1, $2, $3::jsonb) as id`,
+    [payment, shipping, JSON.stringify(lines)]);
+
+  test("only an admin may place one", async () => {
+    await as("authenticated", ADMIN, SESSION); // signed in, but not an admin
+    await assert.rejects(manual([{ variant_id: SIZE, qty: 1 }]), /not allowed/);
+    await as("anon");
+    await assert.rejects(manual([{ variant_id: SIZE, qty: 1 }]), /permission denied/);
+  });
+  test("takes stock, prices from the product and sets payment from how it was paid", async () => {
+    await asAdmin();
+    const { id } = await manual([{ variant_id: SIZE, qty: 2 }]);
+    await as("");
+    const o = await order(id);
+    assert.deepEqual([o.status, o.payment_status, o.payment_method, o.subtotal, o.total], ["placed", "cod_pending", "cod", 200000, 208000]);
+    assert.equal(await stock(), 1);
+    assert.equal((await one("select stock_deducted, unit_price from order_items where order_id = $1", [id])).stock_deducted, true);
+    await asAdmin();
+    const paid = await manual([{ variant_id: OTHER_SIZE, qty: 1, unit_price: 90000 }], "paid", 0);
+    await as("");
+    const p = await order(paid.id);
+    assert.deepEqual([p.payment_status, p.payment_method, p.total], ["paid", "online", 90000]);
+    assert.match(p.order_number, /^LI-/);
+  });
+  test("refuses to sell what is not there, and changes nothing", async () => {
+    await asAdmin();
+    await assert.rejects(manual([{ variant_id: OTHER_SIZE, qty: 1 }, { variant_id: SIZE, qty: 4 }]), /out_of_stock/);
+    await assert.rejects(manual([{ variant_id: SIZE, qty: 0 }]), /bad line/);
+    await assert.rejects(manual([{ variant_id: "00000000-0000-0000-0000-0000000000ee", qty: 1 }]), /bad line/);
+    await assert.rejects(manual([]), /bad lines/);
+    await as("");
+    assert.equal(await stock(), 3);
+    assert.equal(await stock(OTHER_SIZE), 1);
+    assert.equal((await rows("select 1 from orders")).length, 0);
+  });
+
+  async function delivered() {
+    await asAdmin();
+    const { id } = await manual([{ variant_id: SIZE, qty: 2 }], "paid", 0);
+    await as("");
+    await db.query("update orders set status = 'delivered' where id = $1", [id]);
+    const item = (await one("select id from order_items where order_id = $1", [id])).id;
+    await asAdmin();
+    return { id, item };
+  }
+  const ret = (id, lines, { kind = "return", refund = 0, restock = true } = {}) =>
+    one("select record_return($1, $2, 'too small', $3, $4, $5::jsonb) as id", [id, kind, refund, restock, JSON.stringify(lines)]);
+
+  test("a return puts stock back once, never more than was bought, and writes the timeline", async () => {
+    const { id, item } = await delivered();
+    await ret(id, [{ item_id: item, qty: 1 }], { refund: 50000 });
+    await as("");
+    assert.equal(await stock(), 2); // 3 - 2 + 1
+    assert.equal((await one("select returned_qty from order_items where id = $1", [item])).returned_qty, 1);
+    assert.match((await one("select message from order_events where message like 'Return%'")).message, /Return recorded: 1 piece, back in stock, refund ₹500/);
+    await asAdmin();
+    await assert.rejects(ret(id, [{ item_id: item, qty: 2 }]), /too many/);
+    await ret(id, [{ item_id: item, qty: 1 }], { restock: false });
+    await as("");
+    assert.equal(await stock(), 2);
+  });
+  test("refunds are capped by what is left, and only a delivered order has returns", async () => {
+    const { id, item } = await delivered();
+    await assert.rejects(ret(id, [{ item_id: item, qty: 1 }], { refund: 200001 }), /refund too large/);
+    await ret(id, [{ item_id: item, qty: 1 }], { refund: 150000 });
+    await assert.rejects(ret(id, [{ item_id: item, qty: 1 }], { refund: 60000 }), /refund too large/);
+    await as("");
+    await db.query("update orders set status = 'shipped' where id = $1", [id]);
+    await asAdmin();
+    await assert.rejects(ret(id, [{ item_id: item, qty: 1 }]), /not delivered/);
+  });
+  test("a non-admin cannot record or read returns", async () => {
+    const { id, item } = await delivered();
+    await as("");
+    await db.exec("delete from admin_users");
+    await as("authenticated", ADMIN, SESSION);
+    await assert.rejects(ret(id, [{ item_id: item, qty: 1 }]), /not allowed/);
+    assert.equal((await rows("select * from order_returns")).length, 0);
+  });
+});
+
 describe("who can do what", () => {
-  const privateTables = ["orders", "order_items", "order_events", "private_settings", "admin_users", "rate_hits"];
+  const privateTables = ["orders", "order_items", "order_events", "order_returns", "private_settings", "admin_users", "rate_hits"];
   test("a visitor sees active products only and nothing private", async () => {
     const id = await newOrder("cod");
     await as("anon");

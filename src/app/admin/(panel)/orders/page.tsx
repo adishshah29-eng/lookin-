@@ -27,7 +27,7 @@ export default async function Orders({ searchParams }: PageProps<"/admin/orders"
 
   return (
     <>
-      <PageHead title="Orders" actions={<a href={`/admin/orders/export?show=${key}`} className="ghost" download>Export CSV</a>} />
+      <PageHead title="Orders" actions={<><a href={`/admin/orders/export?show=${key}`} className="ghost" download>Export CSV</a><Link href="/admin/orders/new" className="button">New order</Link></>} />
       <div className="card flush">
         <div className="card-bar">
           {typed ? (
