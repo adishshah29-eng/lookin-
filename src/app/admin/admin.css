@@ -193,3 +193,5 @@ border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(
 .admin .login .card{width:min(100%,400px);padding:32px;display:grid;gap:16px}
 .admin .login .mark{font:500 26px/1 var(--font-head),Georgia,serif;letter-spacing:.02em}
 }
+
+.admin{--sk-a:#e3e3e3;--sk-b:#f6f6f6}

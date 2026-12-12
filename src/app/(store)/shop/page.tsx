@@ -1,3 +1,4 @@
+import { CardsSk, Loading } from "@/components/sk";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -15,7 +16,7 @@ export default function Shop({ searchParams }: PageProps<"/shop">) {
     <main className="shop">
       <Banner title="All kurtis" line="Daily cottons and festive sets, in every size we stock." />
       <div className="wrap">
-        <Suspense fallback={<p role="status" className="note">Loading the kurtis…</p>}>
+        <Suspense fallback={<Loading><CardsSk /></Loading>}>
           <Results searchParams={searchParams} />
         </Suspense>
       </div>

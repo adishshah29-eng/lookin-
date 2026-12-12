@@ -1,3 +1,4 @@
+import { Loading, Sk } from "@/components/sk";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { whatsappLink } from "@/lib/catalogue";
@@ -15,7 +16,7 @@ export default function OrderPage({ params }: PageProps<"/order/[orderNumber]">)
       <Banner title="Your order" />
       <div className="wrap">
         <div className="narrow">
-          <Suspense fallback={<p role="status" className="note">Loading…</p>}>
+          <Suspense fallback={<Loading><div className="grid gap-3"><Sk w="50%" h={30} /><Sk w="100%" h={90} r={14} /><Sk w="100%" h={90} r={14} /></div></Loading>}>
             <Order params={params} />
           </Suspense>
         </div>
