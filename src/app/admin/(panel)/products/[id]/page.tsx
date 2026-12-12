@@ -3,7 +3,8 @@ import { z } from "zod";
 import { pageDb } from "@/lib/admin";
 import { imageUrl } from "@/lib/shop";
 import { PageHead } from "../../page-head";
-import { saveProduct } from "../actions";
+import { ActionForm } from "../../../action-form";
+import { duplicateProduct, saveProduct } from "../actions";
 import { formOptions } from "../form-options";
 import { ProductForm, type EditableProduct } from "../product-form";
 import { Photos } from "./photos";
@@ -30,7 +31,8 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
     <>
       <PageHead title={product.name} back={["/admin/products", "Products"]}
         badges={<span className={`badge ${product.is_active ? "success" : ""}`}>{product.is_active ? "Active" : "Draft"}</span>}
-        sub={saved && <span role="status" className="ok">{saved === "new" ? "Saved. Now add photos." : "Saved."}</span>} />
+        sub={saved && <span role="status" className="ok">{saved === "new" ? "Saved. Now add photos." : saved === "copy" ? "Copied as a hidden draft with no stock or photos. Change what differs, add photos, then show it." : "Saved."}</span>}
+        actions={<ActionForm action={duplicateProduct.bind(null, id)}><button className="ghost">Duplicate</button></ActionForm>} />
       {/* a new key after each save or sale, so the form picks up the stored sizes and stock */}
       <ProductForm key={`${product.updated_at} ${(product as EditableProduct).product_variants.map((v) => v.stock).join()}`} action={saveProduct.bind(null, id)} product={product as EditableProduct} {...options}
         media={

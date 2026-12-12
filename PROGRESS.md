@@ -131,6 +131,7 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [ ] Apply migration `20261213000000_customers.sql` to the real Supabase (the Customers section needs it)
 - [x] Inventory (2026-12-12): one page of every size with its stock, quick − / + and a Set box with a reason, filters (low, sold out) and a name search, and a Stock history page. The database logs every stock change itself (orders, returns, product edits, you). Browser test `inventory`
 - [ ] Apply migration `20261213000100_stock_history.sql` to the real Supabase (the Inventory pages need it)
+- [x] Product tools (2026-12-12): search and filters (active, draft, sold out), tick several to show or hide together, Duplicate (a hidden draft with the sizes, no stock, no photos), Export CSV. Discounts are not built: the owner gives them by hand when typing an order (price box). Browser test `product-tools`
 - [x] Order numbers that can't be guessed: LI- and six random characters, like LI-7KX4PQ (2026-12-10); old LI-1001 numbers still work
 - [ ] Apply migration `20261210000000_order_numbers.sql` to the real Supabase (until then new orders keep counting from LI-1001)
 - [x] Google Analytics, Google Ads and Meta Pixel built (2026-12-03): off until their IDs are set, loaded only after the visitor accepts, view / add to cart / checkout / purchase events. Checked locally with made-up IDs and the companies' scripts replaced

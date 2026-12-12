@@ -92,6 +92,36 @@ export async function saveProduct(id: string | null, _: ActionState, form: FormD
   redirect(`/admin/products/${id}?saved=1`);
 }
 
+/** A copy to start a similar kurti from (another colour, say): a hidden draft with the same details and sizes but no stock and no photos. */
+export async function duplicateProduct(id: string): Promise<ActionState> {
+  const db = await requireAdmin();
+  const source = await db.from("products").select("name, slug, description, fabric, care, fit_notes, category_id, colour_name, colour_hex, price, compare_at_price, size_chart, cod_available, product_variants(size, position)").eq("id", uuid(id)).single();
+  if (source.error) return { error: `Could not copy it: ${source.error.message}` };
+  const { product_variants: sizes, name, slug, ...fields } = source.data;
+  // the photos are not copied: a file shared by two products would vanish from both when one removes it
+  const made = await db.from("products").insert({ ...fields, name: `${name} (copy)`.slice(0, 120), slug: `${slug}-copy-${randomUUID().slice(0, 4)}`.slice(0, 80), is_active: false }).select("id").single();
+  if (made.error) return { error: `Could not copy it: ${made.error.message}` };
+  const copied = await db.from("product_variants").insert((sizes as { size: string; position: number }[]).map((v) => ({ product_id: made.data.id, size: v.size, position: v.position, stock: 0 })));
+  if (copied.error) {
+    await db.from("products").delete().eq("id", made.data.id);
+    return { error: `Could not copy the sizes: ${copied.error.message}` };
+  }
+  updateTag("shop");
+  redirect(`/admin/products/${made.data.id}?saved=copy`);
+}
+
+/** The bulk Show / Hide buttons on the products list. */
+async function bulkActive(form: FormData, active: boolean) {
+  const db = await requireAdmin();
+  const ids = z.array(z.uuid()).max(200).parse(form.getAll("ids"));
+  if (!ids.length) return;
+  const result = await db.from("products").update({ is_active: active }).in("id", ids);
+  if (result.error) throw new Error(`Could not change them: ${result.error.message}`);
+  updateTag("shop");
+}
+export const bulkShow = async (form: FormData) => bulkActive(form, true);
+export const bulkHide = async (form: FormData) => bulkActive(form, false);
+
 export async function setActive(id: string, active: boolean): Promise<ActionState> {
   const db = await requireAdmin();
   const result = await db.from("products").update({ is_active: active === true }).eq("id", uuid(id));

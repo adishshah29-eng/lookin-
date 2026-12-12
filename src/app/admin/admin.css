@@ -213,7 +213,7 @@ border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(
 .admin .index-row.sel,.admin .index-head.sel{padding-left:44px}
 @media(max-width:899px){.admin .pick{top:20px;translate:none}}
 .admin .bulk{display:none;border-top:1px solid var(--line);border-bottom:0}
-.admin form:has(.pick:checked) .bulk{display:flex}
+.admin .card:has(.pick:checked) .bulk{display:flex}
 /* the order timeline */
 .admin .timeline{display:grid;gap:10px;list-style:none;padding-left:14px;border-left:2px solid var(--line)}
 .admin .timeline li{display:flex;justify-content:space-between;gap:12px;position:relative}
@@ -269,3 +269,5 @@ border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(
 }
 .admin .inv-set select{width:auto;flex:1 1 140px;min-width:0;max-width:200px}
 .admin .inv-set{flex-wrap:nowrap}
+
+@media(max-width:899px){.admin .products-grid.sel{padding-left:44px}}
