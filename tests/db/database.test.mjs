@@ -346,6 +346,32 @@ describe("stock history", () => {
   });
 });
 
+describe("blog posts", () => {
+  const add = (slug, published) => db.query(
+    "insert into posts (slug, title, description, category, author, published_on, published, body) values ($1, 'T', 'D', 'C', 'A', '2026-12-14', $2, 'text')", [slug, published]);
+
+  test("visitors read only published posts, but can see which addresses are taken; only an admin writes", async () => {
+    await as("");
+    await db.exec("delete from posts; delete from admin_users");
+    await add("live", true);
+    await add("secret", false);
+    await as("anon");
+    assert.deepEqual((await rows("select slug from posts")).map((r) => r.slug), ["live"]);
+    assert.deepEqual((await rows("select slug from post_slugs order by slug")).map((r) => r.slug), ["live", "secret"]);
+    await assert.rejects(add("x", true), /permission denied/);
+    await as("authenticated", ADMIN, SESSION);
+    await assert.rejects(add("x", true), /row-level security/);
+    await as("");
+    await db.exec(`insert into admin_users values ('${ADMIN}')`);
+    await as("authenticated", ADMIN, SESSION);
+    assert.equal((await rows("select slug from posts")).length, 2);
+    await add("mine", false);
+    await assert.rejects(add("Bad Slug", true), /check constraint/);
+    await assert.rejects(add("mine", true), /duplicate key/);
+    await assert.rejects(db.query("update posts set published_on = 'tomorrow' where slug = 'mine'"), /check constraint/);
+  });
+});
+
 describe("who can do what", () => {
   const privateTables = ["orders", "order_items", "order_events", "order_returns", "customers", "customer_summary", "stock_events", "private_settings", "admin_users", "rate_hits"];
   test("a visitor sees active products only and nothing private", async () => {

@@ -12,6 +12,7 @@ const TABS = [
   ["/admin/categories", "Categories", null],
   ["/admin/inventory", "Inventory", null],
   ["/admin/customers", "Customers", "customers"],
+  ["/admin/blog", "Blog", null],
   ["gap"],
   ["/", "View shop", "view"],
   ["/admin/settings", "Settings", "settings"],

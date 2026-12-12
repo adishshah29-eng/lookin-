@@ -69,3 +69,26 @@ describe("customer search and groups", () => {
     assert.equal(isPhone("98765432101"), false);
   });
 });
+
+import { readPost } from "../../src/lib/postform.ts";
+
+describe("blog editor form", () => {
+  const f = (over: Record<string, string>) => {
+    const d = new FormData();
+    for (const [k, v] of Object.entries({ title: "Choosing a kurti", description: "How to choose.", category: "Size and fit", author: "Look In", body: "Hello", ...over })) d.set(k, v);
+    return d;
+  };
+  test("makes the address from the title, uses today when the date is empty, and reads the publish tick", () => {
+    const r = readPost(f({ published: "on" }), "2026-12-14");
+    assert.ok(r.ok);
+    assert.deepEqual([r.data.slug, r.data.published_on, r.data.published], ["choosing-a-kurti", "2026-12-14", true]);
+    const draft = readPost(f({ slug: "My Own Address!" }), "2026-12-14");
+    assert.ok(draft.ok);
+    assert.deepEqual([draft.data.slug, draft.data.published], ["my-own-address", false]);
+  });
+  test("refuses what the database would", () => {
+    for (const bad of [{ title: "" }, { title: "x".repeat(121) }, { description: "two\nlines" }, { published_on: "2026-02-30" }, { published_on: "tomorrow" }, { title: "!!!", slug: "" }, { body: "x".repeat(60001) }] as Record<string, string>[]) {
+      assert.equal(readPost(f(bad), "2026-12-14").ok, false, JSON.stringify(bad));
+    }
+  });
+});
