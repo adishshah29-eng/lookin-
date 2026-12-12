@@ -346,6 +346,29 @@ describe("stock history", () => {
   });
 });
 
+describe("staff and shipping settings", () => {
+  test("the app cannot remove the last admin, but can remove another once there are two", async () => {
+    const OTHER = "00000000-0000-0000-0000-0000000000ee";
+    await as("");
+    await db.exec(`delete from admin_users; insert into auth.users values ('${OTHER}') on conflict do nothing; insert into admin_users values ('${ADMIN}')`);
+    await as("service_role");
+    await assert.rejects(db.exec(`delete from admin_users where user_id = '${ADMIN}'`), /at least one admin/);
+    await as("");
+    await db.exec(`insert into admin_users values ('${OTHER}')`);
+    await as("service_role");
+    await db.exec(`delete from admin_users where user_id = '${OTHER}'`);
+    assert.equal((await rows("select 1 from admin_users")).length, 1);
+  });
+  test("state fees must be an object and the GST rate between 0 and 28", async () => {
+    await as("");
+    await assert.rejects(db.exec("update settings set state_fees = '[1]'"), /check constraint/);
+    await assert.rejects(db.exec("update settings set gst_rate = 29"), /check constraint/);
+    await db.exec(`update settings set state_fees = '{"Kerala": 12000}', gst_rate = 12`);
+    await as("anon");
+    assert.deepEqual((await rows("select state_fees, gst_rate from settings"))[0], { state_fees: { Kerala: 12000 }, gst_rate: 12 });
+  });
+});
+
 describe("blog posts", () => {
   const add = (slug, published) => db.query(
     "insert into posts (slug, title, description, category, author, published_on, published, body) values ($1, 'T', 'D', 'C', 'A', '2026-12-14', $2, 'text')", [slug, published]);

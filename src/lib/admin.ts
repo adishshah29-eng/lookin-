@@ -28,3 +28,14 @@ export async function pageDb() {
   if (!token) redirect("/admin/login");
   return userClient(token);
 }
+
+/** The signed-in admin's own id, read from the sign-in token that requireAdmin has already had the database check. */
+export async function currentUserId() {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  try {
+    const sub = JSON.parse(Buffer.from(token!.split(".")[1], "base64url").toString()).sub;
+    return typeof sub === "string" ? sub : undefined;
+  } catch {
+    return undefined;
+  }
+}

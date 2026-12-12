@@ -71,7 +71,7 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
     db.from("products")
       .select("id, name, slug, colour_name, price, cod_available, is_active, product_images(storage_path, position)")
       .in("id", [...new Set(sizes.data.map((s) => s.product_id))]),
-    db.from("settings").select("shipping_fee, free_shipping_threshold, cod_enabled").single(),
+    db.from("settings").select("shipping_fee, free_shipping_threshold, cod_enabled, state_fees").single(),
   ]);
   if (products.error || settings.error) return TRY_AGAIN;
 
@@ -89,7 +89,8 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
     shippingFee: settings.data.shipping_fee,
     freeShippingThreshold: settings.data.free_shipping_threshold,
     codEnabled: settings.data.cod_enabled,
-  });
+    stateFees: settings.data.state_fees as Record<string, number>,
+  }, customer.state);
   if (cart.problem || cart.total !== expectedTotal) {
     updateTag("shop"); // so the page shows today's stock and prices
     return { error: cart.problem || "A price or the shipping fee has changed. Check the new total and try again." };

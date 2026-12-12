@@ -16,18 +16,23 @@ export type CartVariant = {
   stock: number; price: number; cod: boolean; photo: string | null;
 };
 
-export type Rules = { shippingFee: number; freeShippingThreshold: number | null; codEnabled: boolean };
+export type Rules = {
+  shippingFee: number; freeShippingThreshold: number | null; codEnabled: boolean;
+  /** a different fee (paise) for some states, by name; every other state pays shippingFee */
+  stateFees?: Record<string, number>;
+};
 
 export type Line = CartItem & { variant: CartVariant | undefined; note: string };
 
-export const shippingFor = (subtotal: number, rules: Rules) =>
-  rules.freeShippingThreshold !== null && subtotal >= rules.freeShippingThreshold ? 0 : rules.shippingFee;
+export const shippingFor = (subtotal: number, rules: Rules, state = "") =>
+  rules.freeShippingThreshold !== null && subtotal >= rules.freeShippingThreshold ? 0
+    : rules.stateFees && Object.hasOwn(rules.stateFees, state) ? rules.stateFees[state] : rules.shippingFee;
 
 /**
  * Prices a cart from what the shop knows. `problem` is why it can't be ordered as it stands;
  * `codBlock` is why it can't be paid on delivery. Both are empty when all is well.
  */
-export function priceCart(items: CartItem[], variants: Record<string, CartVariant>, rules: Rules) {
+export function priceCart(items: CartItem[], variants: Record<string, CartVariant>, rules: Rules, state = "") {
   const lines: Line[] = items.map((item) => {
     const variant = Object.hasOwn(variants, item.variantId) ? variants[item.variantId] : undefined;
     const note = !variant || variant.stock === 0 ? "No longer available. Remove it to continue."
@@ -37,7 +42,7 @@ export function priceCart(items: CartItem[], variants: Record<string, CartVarian
   });
   const available = lines.filter((l) => l.variant && l.variant.stock > 0);
   const subtotal = available.reduce((sum, l) => sum + l.variant!.price * l.qty, 0);
-  const shipping = subtotal ? shippingFor(subtotal, rules) : 0;
+  const shipping = subtotal ? shippingFor(subtotal, rules, state) : 0;
   const bad = lines.find((l) => l.note);
   const noCod = available.find((l) => !l.variant!.cod);
   const pieces = available.reduce((sum, l) => sum + l.qty, 0);

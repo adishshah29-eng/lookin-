@@ -55,7 +55,8 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
   const router = useRouter();
   const items = useCart();
   const ready = useInBrowser();
-  const cart = priceCart(items, data.variants, data.rules);
+  const [state, setState] = useState("");
+  const cart = priceCart(items, data.variants, data.rules, state);
   const [chosen, setChosen] = useState<"online" | "cod">("online");
   const [error, setError] = useState("");
   // set once the order exists: the emptied cart must not read as "your cart is empty" while its page opens
@@ -178,7 +179,7 @@ export function CheckoutForm({ data, online }: { data: CartData; online: boolean
         <div className="pair-fields">
           <label>
             State
-            <select name="state" autoComplete="address-level1" required defaultValue="">
+            <select name="state" autoComplete="address-level1" required value={state} onChange={(e) => setState(e.target.value)}>
               <option value="" disabled>Choose</option>
               {STATES.map((s) => <option key={s}>{s}</option>)}
             </select>

@@ -9,7 +9,7 @@ import { saveSettings } from "./actions";
 export type SettingsValues = {
   shop_name: string; whatsapp_number: string; contact_phone: string; contact_email: string; shop_address: string;
   instagram_url: string; announcement_text: string; service_strip: string[]; shipping_fee: number;
-  free_shipping_threshold: number | null; exchange_policy: string; size_chart: SizeChart;
+  free_shipping_threshold: number | null; state_fees: Record<string, number>; gst_rate: number; exchange_policy: string; size_chart: SizeChart;
   order_alerts_enabled: boolean; alert_email: string;
 };
 
@@ -105,6 +105,12 @@ export function SettingsForm({ values: v }: { values: SettingsValues }) {
           <label className="field">Free shipping from (₹)<input name="free_shipping_threshold" inputMode="decimal" defaultValue={v.free_shipping_threshold ? v.free_shipping_threshold / 100 : ""} /></label>
         </div>
         <p className="hint">Leave “free shipping from” empty if shipping is never free.</p>
+        <label className="field">Different fee for some states (one per line, like Kerala = 120)
+          <textarea name="state_fees" rows={3} defaultValue={Object.entries(v.state_fees).map(([s, p]) => `${s} = ${p / 100}`).join("\n")} maxLength={2000} placeholder="Kerala = 120" />
+        </label>
+        <p className="hint">Other states pay the shipping fee above. Free shipping still applies everywhere.</p>
+        <label className="field">GST rate on invoices (%)<input name="gst_rate" inputMode="numeric" required defaultValue={v.gst_rate} maxLength={2} /></label>
+        <p className="hint">Prices already include GST. This only shows “includes GST” on invoices; 0 hides the line.</p>
         </div>
       </section>
 

@@ -133,6 +133,12 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [ ] Apply migration `20261213000100_stock_history.sql` to the real Supabase (the Inventory pages need it)
 - [x] Content (2026-12-14): the owner writes, edits, publishes and deletes blog articles in Admin > Blog; built-in articles can be opened for editing (the copy replaces the file). Drafts are hidden from the public site. Browser test `blog-admin`
 - [ ] Apply migration `20261214000000_posts.sql` to the real Supabase (until then the site shows only the built-in articles; Admin > Blog needs it)
+- [x] Reports (2026-12-14): Admin > Reports for any dates (up to a year, India days): sales, orders, average order, products, states, payment, best customers, and CSV downloads of each. Reads at most 5000 orders per page view
+- [x] Shipping by state: Settings > Shipping takes lines like `Kerala = 120`; other states pay the normal fee, free shipping still wins everywhere. Checkout total follows the chosen state and the server re-checks it
+- [x] GST: Settings has a GST rate; invoices say how much GST is inside the total (prices already include GST; 0 hides the line)
+- [x] Staff: Admin > Staff (Settings page) adds a helper with an email and password you give them, or removes one. The database refuses to remove the last admin. Staff have full admin rights
+- [x] Content: the announcement bar, service lines and exchange policy were already editable in Settings; blog is in Admin > Blog. Other policy pages (privacy, terms, shipping) stay in code on purpose because they are legal text
+- [ ] Apply migration `20261215000000_shipping_states_gst_staff.sql` to the real Supabase BEFORE deploying: the shop reads the new settings columns, so it breaks without it
 - [x] Product tools (2026-12-12): search and filters (active, draft, sold out), tick several to show or hide together, Duplicate (a hidden draft with the sizes, no stock, no photos), Export CSV. Discounts are not built: the owner gives them by hand when typing an order (price box). Browser test `product-tools`
 - [x] Order numbers that can't be guessed: LI- and six random characters, like LI-7KX4PQ (2026-12-10); old LI-1001 numbers still work
 - [ ] Apply migration `20261210000000_order_numbers.sql` to the real Supabase (until then new orders keep counting from LI-1001)

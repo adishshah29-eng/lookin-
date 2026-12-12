@@ -16,7 +16,7 @@ export default async function Print({ searchParams }: PageProps<"/admin/print">)
   const [orders, settings] = await Promise.all([
     db.from("orders").select("order_number, created_at, customer_name, phone, address_line1, address_line2, city, state, pincode, payment_method, payment_status, subtotal, shipping_fee, total, notes, order_items(product_name, size, colour_name, unit_price, qty)")
       .in("id", ids).order("created_at"),
-    db.from("settings").select("shop_name").single(),
+    db.from("settings").select("shop_name, gst_rate").single(),
   ]);
   if (orders.error || settings.error) throw new Error(`Could not load the orders: ${(orders.error ?? settings.error)!.message}`);
 
@@ -56,6 +56,9 @@ export default async function Print({ searchParams }: PageProps<"/admin/print">)
               <div><dt>Subtotal</dt><dd>{rupees(o.subtotal)}</dd></div>
               <div><dt>Shipping</dt><dd>{o.shipping_fee ? rupees(o.shipping_fee) : "Free"}</dd></div>
               <div className="grand"><dt>Total (inclusive of all taxes)</dt><dd>{rupees(o.total)}</dd></div>
+              {type === "invoice" && settings.data.gst_rate > 0 && (
+                <div><dt>Includes GST at {settings.data.gst_rate}%</dt><dd>{rupees(Math.round(o.total - o.total / (1 + settings.data.gst_rate / 100)))}</dd></div>
+              )}
               <div><dt>Payment</dt><dd>{o.payment_method === "cod" ? (o.payment_status === "cod_collected" ? "Cash on delivery, collected" : "Cash on delivery") : "Paid online"}</dd></div>
             </dl>
           ) : (

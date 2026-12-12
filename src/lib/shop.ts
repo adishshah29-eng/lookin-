@@ -68,6 +68,7 @@ export function cartData({ products, settings }: Awaited<ReturnType<typeof getSh
     shippingFee: settings.shipping_fee,
     freeShippingThreshold: settings.free_shipping_threshold,
     codEnabled: settings.cod_enabled,
+    stateFees: settings.state_fees as Record<string, number>,
   };
   return { variants, rules };
 }

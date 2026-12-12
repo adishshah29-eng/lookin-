@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { canCancel, canSetPayment, courierInput, customerMessage, lookupInput, monthStart, nextSteps, searchTerm, when, type PaymentStatus, type Status } from "../../src/lib/orders.ts";
+import { shippingFor } from "../../src/lib/cart.ts";
 import { parseSettings } from "../../src/lib/settings.ts";
 
 const STATUSES: Status[] = ["pending_payment", "placed", "packed", "shipped", "delivered", "cancelled"];
@@ -87,7 +88,7 @@ describe("order lookup", () => {
 const good: Record<string, string> = {
   shop_name: "Look In", whatsapp_number: "98765 43210", contact_phone: "", contact_email: "", shop_address: "", instagram_url: "",
   announcement_text: "", service_1: "A", service_2: "", service_3: "", service_4: "", shipping_fee: "80", free_shipping_threshold: "",
-  exchange_policy: "", alert_email: "owner@example.com",
+  exchange_policy: "", alert_email: "owner@example.com", state_fees: "", gst_rate: "5",
   size_chart: JSON.stringify({ unit: "in", columns: ["Bust"], rows: [{ size: "M", values: [38] }] }),
 };
 const settings = (change: Record<string, string> = {}) => {
@@ -95,6 +96,25 @@ const settings = (change: Record<string, string> = {}) => {
   for (const [k, v] of Object.entries({ ...good, ...change })) form.set(k, v);
   return parseSettings(form);
 };
+
+describe("state fees and GST in settings", () => {
+  test("reads state fees in rupees, any case, and refuses the rest", () => {
+    const ok = settings({ state_fees: "kerala = 120\nAssam: 150.50\n\n" });
+    assert.deepEqual(ok.data?.public.state_fees, { Kerala: 12000, Assam: 15050 });
+    for (const bad of ["Narnia = 100", "Kerala 120", "Kerala = -5", "Kerala = 1\nKerala = 2"]) assert.ok(settings({ state_fees: bad }).error, bad);
+    assert.ok(settings({ gst_rate: "29" }).error);
+    assert.ok(settings({ gst_rate: "five" }).error);
+    assert.equal(settings({ gst_rate: "0" }).data?.public.gst_rate, 0);
+  });
+  test("the cart charges a state its own fee, and free shipping still wins", () => {
+    const r = { shippingFee: 8000, freeShippingThreshold: 200000, codEnabled: true, stateFees: { Kerala: 12000 } };
+    assert.equal(shippingFor(100000, r, "Kerala"), 12000);
+    assert.equal(shippingFor(100000, r, "Gujarat"), 8000);
+    assert.equal(shippingFor(100000, r), 8000);
+    assert.equal(shippingFor(200000, r, "Kerala"), 0);
+    assert.equal(shippingFor(100000, r, "constructor"), 8000); // not a state, and not an inherited property
+  });
+});
 
 describe("settings form", () => {
   test("turns rupees into paise and keeps public apart from private", () => {

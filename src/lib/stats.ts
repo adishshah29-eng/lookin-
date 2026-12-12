@@ -23,7 +23,7 @@ export function rangeFor(key: RangeKey, now: Date) {
 }
 
 /** An order counts as a sale once it is placed: not unpaid, cancelled or refunded. */
-const counts = (o: StatRow) => o.status !== "pending_payment" && o.status !== "cancelled" && o.payment_status !== "refunded";
+export const counts = (o: StatRow) => o.status !== "pending_payment" && o.status !== "cancelled" && o.payment_status !== "refunded";
 const sum = (rows: StatRow[]) => rows.reduce((n, o) => n + o.total, 0);
 /** Percent change, or null when there was nothing before to compare with. */
 export const change = (now: number, before: number) => (before === 0 ? null : Math.round(((now - before) / before) * 100));

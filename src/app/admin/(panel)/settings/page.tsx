@@ -17,12 +17,15 @@ export default async function Settings({ searchParams }: PageProps<"/admin/setti
 
   return (
     <>
-      <PageHead title="Settings" sub={saved && <span role="status" className="ok">Saved.</span>} />
+      <PageHead title="Settings" sub={saved && <span role="status" className="ok">Saved.</span>}
+        actions={<Link href="/admin/staff" className="ghost max-[799px]:hidden">Staff</Link>} />
       {/* the phone's tab bar has room for four, so the rest is here too */}
       <div className="mb-4 flex flex-wrap gap-2 min-[800px]:hidden">
         <Link href="/admin/categories" className="ghost">Categories</Link>
         <Link href="/admin/inventory" className="ghost">Inventory</Link>
+        <Link href="/admin/reports" className="ghost">Reports</Link>
         <Link href="/admin/blog" className="ghost">Blog</Link>
+        <Link href="/admin/staff" className="ghost">Staff</Link>
         {/* a full page load, so the shop's and the admin's styles never mix */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/" className="ghost">View shop</a>
