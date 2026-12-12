@@ -127,6 +127,8 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [ ] Apply migration `20261212000000_order_timeline_tags.sql` to the real Supabase (the order page and list need it)
 - [x] Orders typed in by hand (`/admin/orders/new`, for WhatsApp sales) and returns / exchanges on delivered orders (2026-12-12), as database functions so stock and totals change together; database, unit and browser tests (`manual-orders`). An unfinished payment already shows under the Orders tab "Payment pending" and on the dashboard
 - [ ] Apply migration `20261212000100_manual_orders_returns.sql` to the real Supabase (after the one above)
+- [x] Customers (2026-12-12): list built from orders by mobile number (orders, money spent, last order), groups (repeat, one order, lapsed 90 days), sort, search by name / phone / #tag, a page per customer with their orders, your notes and tags, CSV export. Browser test `customers`
+- [ ] Apply migration `20261213000000_customers.sql` to the real Supabase (the Customers section needs it)
 - [x] Order numbers that can't be guessed: LI- and six random characters, like LI-7KX4PQ (2026-12-10); old LI-1001 numbers still work
 - [ ] Apply migration `20261210000000_order_numbers.sql` to the real Supabase (until then new orders keep counting from LI-1001)
 - [x] Google Analytics, Google Ads and Meta Pixel built (2026-12-03): off until their IDs are set, loaded only after the visitor accepts, view / add to cart / checkout / purchase events. Checked locally with made-up IDs and the companies' scripts replaced

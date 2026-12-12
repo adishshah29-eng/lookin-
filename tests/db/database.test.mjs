@@ -257,8 +257,50 @@ describe("orders typed in by hand, and returns", () => {
   });
 });
 
+describe("customers", () => {
+  const place = async (phone, name, total, status = "placed", payment = "paid") => one(
+    `insert into orders (customer_name, phone, address_line1, city, state, pincode, payment_method, payment_status, status, subtotal, total)
+     values ($2, $1, 'x', 'Surat', 'x', '380001', 'online', $5, $4, $3, $3) returning id`, [phone, name, total, status, payment]);
+
+  test("are worked out from orders by mobile number: latest name, placed orders only, money spent", async () => {
+    await place("9876543210", "Asha", 100000);
+    await place("9876543210", "Asha Patel", 50000);
+    await place("9876543210", "Asha Patel", 70000, "cancelled");
+    await place("9876543210", "Asha Patel", 30000, "delivered", "refunded");
+    await place("9876543210", "Asha Patel", 90000, "pending_payment", "pending");
+    await place("9123456780", "Meena", 20000, "cancelled");
+    await as("authenticated", ADMIN, SESSION);
+    await db.exec("reset role; insert into admin_users values ('" + ADMIN + "') on conflict do nothing");
+    await as("authenticated", ADMIN, SESSION);
+    const all = await rows("select * from customer_summary order by phone");
+    assert.equal(all.length, 2); // an unpaid attempt is not a customer on its own
+    const asha = all.find((c) => c.phone === "9876543210");
+    assert.deepEqual([asha.orders, asha.spent, asha.city], [2, 150000, "Surat"]);
+    assert.match(asha.name, /^Asha/);
+    assert.deepEqual([all.find((c) => c.phone === "9123456780").orders, all.find((c) => c.phone === "9123456780").spent], [0, 0]);
+  });
+  test("notes and tags are kept per number and show in the summary; only an admin sees any of it", async () => {
+    await place("9876543210", "Asha", 100000);
+    await as("");
+    await db.exec(`insert into admin_users values ('${ADMIN}') on conflict do nothing`);
+    await as("authenticated", ADMIN, SESSION);
+    await db.query("insert into customers (phone, notes, tags) values ('9876543210', 'likes cotton', array['vip'])");
+    const c = await one("select notes, tags from customer_summary where phone = '9876543210'");
+    assert.deepEqual([c.notes, c.tags], ["likes cotton", ["vip"]]);
+    await assert.rejects(db.query("insert into customers (phone) values ('12345')"), /check constraint/);
+    await assert.rejects(db.query("insert into customers (phone, tags) values ('9000000000', array['1','2','3','4','5','6','7','8','9','10','11'])"), /check constraint/);
+    await as("");
+    await db.exec("delete from admin_users");
+    await as("authenticated", ADMIN, SESSION);
+    assert.equal((await rows("select * from customer_summary")).length, 0);
+    assert.equal((await rows("select * from customers")).length, 0);
+    await as("anon");
+    await assert.rejects(db.query("select * from customer_summary"), /permission denied/);
+  });
+});
+
 describe("who can do what", () => {
-  const privateTables = ["orders", "order_items", "order_events", "order_returns", "private_settings", "admin_users", "rate_hits"];
+  const privateTables = ["orders", "order_items", "order_events", "order_returns", "customers", "customer_summary", "private_settings", "admin_users", "rate_hits"];
   test("a visitor sees active products only and nothing private", async () => {
     const id = await newOrder("cod");
     await as("anon");

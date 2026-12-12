@@ -47,3 +47,25 @@ describe("return form", () => {
     assert.equal(readReturn(f({ kind: "return", refund: "x", [`qty_${A}`]: "1" }), [A]).ok, false);
   });
 });
+
+import { customerSearch, isPhone, segmentKey, sortOf } from "../../src/lib/customers.ts";
+
+describe("customer search and groups", () => {
+  test("a # looks up a tag, digits a phone, words a name", () => {
+    assert.deepEqual(customerSearch("#VIP"), { tag: "VIP" });
+    assert.deepEqual(customerSearch("+91 98765 43210"), { phone: "9876543210" });
+    assert.deepEqual(customerSearch("98765"), { phone: "98765" });
+    assert.deepEqual(customerSearch("Asha"), { name: "Asha" });
+    assert.deepEqual(customerSearch("50%_off"), { name: "50off" });
+    assert.equal(customerSearch("  "), null);
+    assert.equal(customerSearch("#"), null);
+  });
+  test("unknown groups and sorts fall back, phones are checked", () => {
+    assert.equal(segmentKey("nonsense"), "all");
+    assert.equal(segmentKey("repeat"), "repeat");
+    assert.equal(sortOf("nonsense")[0], "recent");
+    assert.equal(isPhone("9876543210"), true);
+    assert.equal(isPhone("5876543210"), false);
+    assert.equal(isPhone("98765432101"), false);
+  });
+});

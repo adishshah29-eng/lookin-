@@ -240,3 +240,13 @@ border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(
 .admin .sheet{break-after:page;margin:0;padding:0;border-radius:0}
 .admin .sheet:last-child{break-after:auto}
 }
+
+/* the customers list */
+.admin .customers-grid{grid-template-columns:minmax(0,1fr) 120px 90px 110px 130px}
+@media(max-width:899px){
+.admin .customers-grid{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who orders" "phone spent" "date date";gap:2px 12px;padding:12px}
+.admin .customers-grid .who{grid-area:who}.admin .customers-grid .orders{grid-area:orders}
+.admin .customers-grid .phone{grid-area:phone;color:var(--mid)}.admin .customers-grid .spent{grid-area:spent;color:var(--mid)}
+.admin .customers-grid .date{grid-area:date;color:var(--mid)}
+}
+@media(max-width:700px){.admin .card-bar > .filters{flex-basis:100%}}
