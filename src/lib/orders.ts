@@ -101,3 +101,7 @@ export const lookupInput = z.object({
   number: z.string().trim().transform((v) => v.toUpperCase().replace(/^(LI)?[\s-]*/, "LI-")).pipe(z.string().regex(ORDER_NUMBER, "Enter your order number, like LI-7KX4PQ.")),
   phone: z.string().transform(tidyPhone).pipe(z.string().regex(/^[6-9]\d{9}$/, "Enter the 10-digit mobile number used for the order.")),
 });
+
+/** Tags typed as a comma-separated line: trimmed, no empties or repeats, at most 10 of 24 letters each. */
+export const parseTags = (typed: string) =>
+  [...new Set(typed.split(",").map((t) => t.trim().slice(0, 24)).filter(Boolean))].slice(0, 10);

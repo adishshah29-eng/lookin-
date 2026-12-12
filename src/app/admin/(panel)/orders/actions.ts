@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
-import { canCancel, canSetPayment, courierInput, nextSteps, type PaymentStatus, type Status } from "@/lib/orders";
+import { canCancel, canSetPayment, courierInput, nextSteps, parseTags, type PaymentStatus, type Status } from "@/lib/orders";
 import type { ActionState } from "../../action-form";
 
 type Db = Awaited<ReturnType<typeof requireAdmin>>;
@@ -11,6 +11,9 @@ const ok = { error: "" };
 const uuid = (value: unknown) => z.uuid().parse(value);
 const CHANGED = { error: "This order was just changed. Reload the page and try again." };
 const failed = (message: string) => ({ error: `Could not save: ${message}` });
+
+/** One line on the order's timeline. A failure to write it never stops the change it describes. */
+const log = async (db: Db, orderId: string, message: string) => { await db.from("order_events").insert({ order_id: orderId, message }); };
 
 const readOrder = (db: Db, id: string) => db.from("orders").select("status, payment_status").eq("id", uuid(id)).single();
 
@@ -66,9 +69,12 @@ export async function changeStatus(id: string, to: Status, _: ActionState, form:
   const result = await update.select("id");
   if (result.error) return failed(result.error.message);
   if (!result.data.length) return CHANGED;
+  const courierName = "courier_name" in courier && courier.courier_name ? ` with ${courier.courier_name}` : "";
+  await log(db, id, to === "shipped" ? `Marked shipped${courierName}` : `Marked ${to}`);
 
   if (to === "cancelled" && form.has("restock")) {
     const returned = await restock(db, id);
+    if (returned) await log(db, id, "Stock returned to the shop");
     updateTag("shop");
     if (!returned) return { error: "The order is cancelled, but not all stock went back. Check the stock on those products." };
   }
@@ -83,6 +89,7 @@ export async function returnStock(id: string): Promise<ActionState> {
   if (order.error) return failed(order.error.message);
   if (order.data.status !== "cancelled") return CHANGED;
   const returned = await restock(db, id);
+  if (returned) await log(db, id, "Stock returned to the shop");
   updateTag("shop");
   if (!returned) return { error: "Not all stock went back. Try again, or check the stock on those products." };
   refresh();
@@ -95,6 +102,7 @@ export async function saveCourier(id: string, _: ActionState, form: FormData): P
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const result = await db.from("orders").update(parsed.data).eq("id", uuid(id));
   if (result.error) return failed(result.error.message);
+  await log(db, id, "Courier details saved");
   refresh();
   return ok;
 }
@@ -108,6 +116,7 @@ export async function setPayment(id: string, to: "cod_collected" | "refunded"): 
   const result = await db.from("orders").update({ payment_status: to }).eq("id", id).eq("payment_status", from).select("id");
   if (result.error) return failed(result.error.message);
   if (!result.data.length) return CHANGED;
+  await log(db, id, to === "refunded" ? "Marked refunded" : "Cash collected");
   refresh();
   return ok;
 }
@@ -126,6 +135,28 @@ export async function clearAttention(id: string): Promise<ActionState> {
   const db = await requireAdmin();
   const result = await db.from("orders").update({ needs_attention: null }).eq("id", uuid(id));
   if (result.error) return failed(result.error.message);
+  await log(db, id, "Marked as dealt with");
   refresh();
   return ok;
 }
+
+export async function saveTags(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const db = await requireAdmin();
+  const result = await db.from("orders").update({ tags: parseTags(String(form.get("tags") ?? "")) }).eq("id", uuid(id));
+  if (result.error) return failed(result.error.message);
+  refresh();
+  return ok;
+}
+
+/** Each bulk step moves orders from one status only; orders in any other status are left alone. */
+async function bulk(form: FormData, from: Status, to: Status) {
+  const db = await requireAdmin();
+  const ids = z.array(z.uuid()).max(100).parse(form.getAll("ids"));
+  if (!ids.length) return;
+  const moved = await db.from("orders").update({ status: to }).in("id", ids).eq("status", from).select("id");
+  if (moved.error) throw new Error(`Could not save: ${moved.error.message}`);
+  if (moved.data.length) await db.from("order_events").insert(moved.data.map((o) => ({ order_id: o.id, message: `Marked ${to}` })));
+  refresh();
+}
+export const bulkPacked = async (form: FormData) => bulk(form, "placed", "packed");
+export const bulkDelivered = async (form: FormData) => bulk(form, "shipped", "delivered");

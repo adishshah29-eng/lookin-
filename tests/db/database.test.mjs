@@ -151,8 +151,26 @@ describe("the homepage layout", () => {
   });
 });
 
+describe("order timeline and tags", () => {
+  test("only an admin reads or writes the timeline, and tags are limited to ten", async () => {
+    const id = await newOrder("cod");
+    await as("anon");
+    await assert.rejects(db.query("select * from order_events"), /permission denied/);
+    await as("authenticated", ADMIN, SESSION);
+    await assert.rejects(db.query("insert into order_events (order_id, message) values ($1, 'x')", [id]), /row-level security/);
+    await as("");
+    await db.exec(`insert into admin_users values ('${ADMIN}')`);
+    await as("authenticated", ADMIN, SESSION);
+    await db.query("insert into order_events (order_id, message) values ($1, 'Marked packed')", [id]);
+    assert.equal((await rows("select * from order_events where order_id = $1", [id])).length, 1);
+    await assert.rejects(db.query("insert into order_events (order_id, message) values ($1, '')", [id]), /check constraint/);
+    await assert.rejects(db.query("update orders set tags = array['1','2','3','4','5','6','7','8','9','10','11'] where id = $1", [id]), /check constraint/);
+    await db.query("update orders set tags = array['gift'] where id = $1", [id]);
+  });
+});
+
 describe("who can do what", () => {
-  const privateTables = ["orders", "order_items", "private_settings", "admin_users", "rate_hits"];
+  const privateTables = ["orders", "order_items", "order_events", "private_settings", "admin_users", "rate_hits"];
   test("a visitor sees active products only and nothing private", async () => {
     const id = await newOrder("cod");
     await as("anon");

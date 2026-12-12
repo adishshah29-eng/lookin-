@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { pageDb } from "@/lib/admin";
@@ -11,7 +12,7 @@ import {
 import { photoSrc } from "@/lib/shop";
 import { ActionForm } from "../../../action-form";
 import { PageHead } from "../../page-head";
-import { changeStatus, clearAttention, returnStock, saveCourier, saveNotes, setPayment } from "../actions";
+import { changeStatus, clearAttention, returnStock, saveCourier, saveNotes, saveTags, setPayment } from "../actions";
 import { DeliveryBadge, PaymentBadge } from "../row";
 import { Copy } from "./copy";
 
@@ -33,11 +34,12 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
   const db = await pageDb();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [{ data: o, error }, settings] = await Promise.all([
+  const [{ data: o, error }, settings, events] = await Promise.all([
     db.from("orders").select("*, order_items(id, product_name, size, colour_name, image_path, unit_price, qty, stock_deducted)").eq("id", id).maybeSingle(),
     db.from("settings").select("shop_name").single(),
+    db.from("order_events").select("id, message, created_at").eq("order_id", id).order("created_at", { ascending: false }),
   ]);
-  if (error || settings.error) throw new Error(`Could not load the order: ${(error ?? settings.error)!.message}`);
+  if (error || settings.error || events.error) throw new Error(`Could not load the order: ${(error ?? settings.error ?? events.error)!.message}`);
   if (!o) notFound();
 
   const status = o.status as Status;
@@ -51,7 +53,8 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
     <>
       <PageHead title={o.order_number} back={["/admin/orders", "Orders"]}
         badges={<><PaymentBadge status={payment} /><DeliveryBadge status={status} /></>}
-        sub={`${when(o.created_at)} · ${o.payment_method === "cod" ? "Cash on delivery" : "Paid online"}`} />
+        sub={`${when(o.created_at)} · ${o.payment_method === "cod" ? "Cash on delivery" : "Paid online"}`}
+        actions={<><Link href={`/admin/print?ids=${id}&type=slip`} target="_blank" className="ghost">Packing slip</Link><Link href={`/admin/print?ids=${id}&type=invoice`} target="_blank" className="ghost">Invoice</Link></>} />
 
       <div className="layout">
         <div>
@@ -163,6 +166,14 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
               </ActionForm>
             </details>
           )}
+
+          <section className="card grid gap-3">
+            <h2>Timeline</h2>
+            <ol className="timeline">
+              {events.data.map((e) => <li key={e.id}><span>{e.message}</span><span className="hint">{when(e.created_at)}</span></li>)}
+              <li><span>Order placed</span><span className="hint">{when(o.created_at)}</span></li>
+            </ol>
+          </section>
         </div>
 
         <div>
@@ -171,6 +182,14 @@ export default async function Order({ params }: PageProps<"/admin/orders/[id]">)
             <ActionForm key={o.admin_notes} action={saveNotes.bind(null, id)} className="grid gap-2">
               <textarea name="admin_notes" rows={3} defaultValue={o.admin_notes} maxLength={1000} aria-label="Your notes (the customer never sees these)" placeholder="Only you see these" />
               <button className="ghost justify-self-end">Save note</button>
+            </ActionForm>
+          </section>
+
+          <section className="card grid gap-2">
+            <h2>Tags</h2>
+            <ActionForm key={o.tags.join(",")} action={saveTags.bind(null, id)} className="grid gap-2">
+              <input name="tags" defaultValue={o.tags.join(", ")} maxLength={300} aria-label="Tags, separated by commas" placeholder="gift, repeat customer" />
+              <button className="ghost justify-self-end">Save tags</button>
             </ActionForm>
           </section>
 

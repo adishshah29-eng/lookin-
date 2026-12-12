@@ -58,6 +58,8 @@ export async function startStandIn(port) {
       if ((m = v.match(/^(eq|neq|gte|gt|lte|lt|ilike)\.(.*)$/))) {
         const op = { eq: "=", neq: "<>", gte: ">=", gt: ">", lte: "<=", lt: "<", ilike: "ilike" }[m[1]];
         parts.push(`${ident(k)} ${op} ${param(m[2])}`);
+      } else if ((m = v.match(/^cs\.(\{.*\})$/))) {
+        parts.push(`${ident(k)} @> ${param(m[1])}::text[]`);
       } else if ((m = v.match(/^(not\.)?in\.\((.*)\)$/))) {
         const list = m[2].split(",").map((x) => x.replace(/^"|"$/g, "")).filter(Boolean);
         parts.push(list.length ? `${ident(k)} ${m[1] ? "not " : ""}in (${list.map(param).join(",")})` : m[1] ? "true" : "false");
@@ -97,7 +99,7 @@ export async function startStandIn(port) {
     }
     return out;
   }
-  const val = (v) => (v !== null && typeof v === "object" ? JSON.stringify(v) : v);
+  const val = (v, column) => (column === "tags" && Array.isArray(v) ? v : v !== null && typeof v === "object" ? JSON.stringify(v) : v); // tags is the one text[] column; the rest of the arrays are jsonb
   const role = async (name, uid = "", sid = "") => db.exec(`reset role; set test.uid = '${uid}'; set test.session = '${sid}'; set role ${name};`);
 
   async function rest(req, url, body, who) {
@@ -121,12 +123,12 @@ export async function startStandIn(port) {
       await db.transaction(async (tx) => {
         for (const r of [].concat(JSON.parse(body))) {
           const keys = Object.keys(r).filter((x) => r[x] !== undefined);
-          rows.push(...(await tx.query(`insert into ${table} (${keys.map(ident)}) values (${keys.map((_, i) => "$" + (i + 1))}) returning *`, keys.map((x) => val(r[x])))).rows);
+          rows.push(...(await tx.query(`insert into ${table} (${keys.map(ident)}) values (${keys.map((_, i) => "$" + (i + 1))}) returning *`, keys.map((x) => val(r[x], x)))).rows);
         }
       });
     } else if (req.method === "PATCH") {
       const r = JSON.parse(body);
-      const set = Object.keys(r).map((x) => (args.push(val(r[x])), `${ident(x)} = $${args.length}`)).join(",");
+      const set = Object.keys(r).map((x) => (args.push(val(r[x], x)), `${ident(x)} = $${args.length}`)).join(",");
       rows = (await db.query(`update ${table} set ${set}${where(q, args)} returning *`, args)).rows;
     } else if (req.method === "DELETE") rows = (await db.query(`delete from ${table}${where(q, args)} returning *`, args)).rows;
     else return [405, {}];

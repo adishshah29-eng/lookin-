@@ -123,6 +123,8 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Homepage designs: Classic and five new ones, chosen on the admin's Design page with preview; checked in the browser at five widths and through the admin on a local stand-in (2026-11-30). Browser tests written (`layouts`, `cod-switch`) but not run, at the owner's request
 - [x] Five extra homepage designs and the admin Design page removed; Classic is the only homepage (2026-12-12). The `home_layout` column stays in the database, unused
 - [x] Admin dashboard rebuilt (2026-12-12): today / 7 / 30 / 90 days against the period before, sales, orders, average order, returning customers, sales-per-day chart, top kurtis, sales by category, orders by status, cash vs online, unfinished payments. Figures in `src/lib/stats.ts` with unit tests; charts are plain SVG
+- [x] Order tools (2026-12-12): timeline of what was done to each order, tags (also searchable), tick several orders to mark them packed / delivered or print their packing slips / invoices, print one order's slip or invoice, export orders as a CSV file. Browser test `order-tools`
+- [ ] Apply migration `20261212000000_order_timeline_tags.sql` to the real Supabase (the order page and list need it)
 - [x] Order numbers that can't be guessed: LI- and six random characters, like LI-7KX4PQ (2026-12-10); old LI-1001 numbers still work
 - [ ] Apply migration `20261210000000_order_numbers.sql` to the real Supabase (until then new orders keep counting from LI-1001)
 - [x] Google Analytics, Google Ads and Meta Pixel built (2026-12-03): off until their IDs are set, loaded only after the visitor accepts, view / add to cart / checkout / purchase events. Checked locally with made-up IDs and the companies' scripts replaced

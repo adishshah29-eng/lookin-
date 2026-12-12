@@ -207,3 +207,36 @@ border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(
 @keyframes rise{from{opacity:0;translate:0 8px}}
 @media(prefers-reduced-motion:reduce){.admin .chart .bar,.admin .barlist li,.admin .barlist .track i,.admin .rise{animation:none}}
 @media(max-width:700px){.admin .chart{font-size:19px}}
+
+/* choosing orders for a bulk step: the bar shows once something is ticked */
+.admin .pick{position:absolute;z-index:1;left:14px;top:50%;translate:0 -50%;width:18px;height:18px;accent-color:#303030;cursor:pointer}
+.admin .index-row.sel,.admin .index-head.sel{padding-left:44px}
+@media(max-width:899px){.admin .pick{top:20px;translate:none}}
+.admin .bulk{display:none;border-top:1px solid var(--line);border-bottom:0}
+.admin form:has(.pick:checked) .bulk{display:flex}
+/* the order timeline */
+.admin .timeline{display:grid;gap:10px;list-style:none;padding-left:14px;border-left:2px solid var(--line)}
+.admin .timeline li{display:flex;justify-content:space-between;gap:12px;position:relative}
+.admin .timeline li::before{content:"";position:absolute;left:-20px;top:7px;width:8px;height:8px;border-radius:50%;background:#303030}
+/* printed packing slips and invoices */
+.admin .print{max-width:820px;margin:0 auto;padding:16px}
+.admin .print-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.admin .sheet{background:#fff;padding:32px;margin-bottom:16px;border-radius:8px;display:grid;gap:20px;font-size:13px}
+.admin .sheet header{display:flex;justify-content:space-between;gap:24px}
+.admin .sheet h1{font-size:22px}
+.admin .sheet .seller{display:grid;gap:2px;text-align:right;max-width:300px;color:var(--mid)}
+.admin .sheet address{white-space:pre-line;font-style:normal}
+.admin .sheet table{width:100%;border-collapse:collapse}
+.admin .sheet th,.admin .sheet td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.admin .sheet .r{text-align:right}
+.admin .sheet .totals{display:grid;gap:6px;justify-self:end;min-width:260px}
+.admin .sheet .totals div{display:flex;justify-content:space-between;gap:24px}
+.admin .sheet .grand{font-weight:700;border-top:1px solid var(--line);padding-top:6px}
+.admin .sheet .cash{font-size:16px;font-weight:700}
+@media print{
+.admin{background:#fff}
+.admin .print-bar{display:none}
+.admin .print{max-width:none;padding:0}
+.admin .sheet{break-after:page;margin:0;padding:0;border-radius:0}
+.admin .sheet:last-child{break-after:auto}
+}
