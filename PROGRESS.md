@@ -121,10 +121,9 @@ Checked on 2026-11-29 in a test browser against a local stand-in for Supabase.
 - [x] Live site checked after deploying (2026-11-30): new headers and `security.txt` served, `Access-Control-Allow-Origin: *` gone, no browser errors on the home, product, contact and checkout pages
 - [x] Cash on delivery: one shop-wide switch on the admin Home (it replaced the tick box in Settings), with a warning when online payment is not live (2026-11-30)
 - [x] Homepage designs: Classic and five new ones, chosen on the admin's Design page with preview; checked in the browser at five widths and through the admin on a local stand-in (2026-11-30). Browser tests written (`layouts`, `cod-switch`) but not run, at the owner's request
+- [x] Five extra homepage designs and the admin Design page removed; Classic is the only homepage (2026-12-12). The `home_layout` column stays in the database, unused
 - [x] Order numbers that can't be guessed: LI- and six random characters, like LI-7KX4PQ (2026-12-10); old LI-1001 numbers still work
 - [ ] Apply migration `20261210000000_order_numbers.sql` to the real Supabase (until then new orders keep counting from LI-1001)
-- [ ] Apply migration `20261130000100_home_layout.sql` to the real Supabase, so a design can be chosen (until then the shop shows Classic and previews work)
-- [ ] After real product photos are in, take the Design page's small pictures again *(they show the demo products)*
 - [x] Google Analytics, Google Ads and Meta Pixel built (2026-12-03): off until their IDs are set, loaded only after the visitor accepts, view / add to cart / checkout / purchase events. Checked locally with made-up IDs and the companies' scripts replaced
 - [ ] Add the client's IDs in Vercel (names in `.env.example`) and deploy; then confirm events in Google's and Meta's own test screens *(you / client)*
 - [ ] Client to confirm the privacy wording and consent notice meet their legal duties *(client)*

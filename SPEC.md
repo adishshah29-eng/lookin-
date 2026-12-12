@@ -230,9 +230,6 @@ COD orders start at "placed".
   - Active switch: hidden products don't appear in the store but stay in past orders
 - Deleting is a soft delete (`is_active = false`), so past orders never lose their product.
 
-### 8.3a Homepage design (`/admin/design`)
-Six homepage designs: Classic and five others ([DESIGN.md](DESIGN.md)). **Preview** opens one at `/preview/<name>` (kept out of search) without changing anything; **Use this layout** makes it live (`settings.home_layout`).
-
 The shop-wide **cash on delivery switch** is on the admin Home page.
 
 ### 8.4 Settings (one row in the `settings` table)
